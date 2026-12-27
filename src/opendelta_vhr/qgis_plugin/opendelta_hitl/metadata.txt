@@ -1,0 +1,15 @@
+[general]
+name=OpenDelta-VHR HITL Reviewer
+qgisMinimumVersion=3.28
+description=Revisao humana auditavel (HITL) de DeltaPacks versionados (v0 imutavel -> v1) com evidencias CBERS-4A 2m e ISO 19157 para OEMAs (InovaCAR Desafio 2).
+version=0.1.0
+author=OpenDelta-VHR Contributors
+email=opendelta-vhr@example.org
+about=Plugin PyQGIS em codigo aberto (GPL-3.0-or-later) para carregar DeltaPacks (.gpkg) e rasters COG corregistrados, permitindo que analistas estaduais aprovem, rejeitem ou anexem protocolo estadual com trilha SHA-256 — sem decisao juridica automatizada por OCR.
+tracker=https://github.com/opendelta-vhr/opendelta-vhr/issues
+repository=https://github.com/opendelta-vhr/opendelta-vhr
+tags=CAR,SICAR,CBERS-4A,Sentinel-2,ISO19157,PEC-PCD,HITL,InovaCAR
+category=Vector
+experimental=False
+deprecated=False
+license=GPL-3.0-or-later

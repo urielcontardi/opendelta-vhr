@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+.DS_Store
+*.tmp
+*.log
+# Keep pilot evidence outputs committed, ignore raw cache downloads
+data/cache/

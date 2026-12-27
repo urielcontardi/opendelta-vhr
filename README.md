@@ -1,0 +1,110 @@
+# OpenDelta-VHR
+
+**Motor aberto, soberano pós-NICFI e auditável para atualização incremental de bases de referência geoespaciais do CAR em 2 metros (`CBERS-4A WPM L4` + `Sentinel-2 L2A` + `Sentinel-1 RTC SAR` + `PyQGIS HITL`).**
+
+- **Programa:** InovaCAR — Edital ENAP nº 299/2026 · **Desafio 2** (*Agilizando a atualização das bases de referência geoespaciais do CAR* — reserva estratégica Cláusula 4.4)
+- **Licença:** [`GPL-3.0-or-later`](LICENSE) *(100% compatível com `Rural-Environmental-Registry` e critérios UN DPGA)*
+- **Zero Lock-In & Rigor Científico:** proibido Google Earth Engine / AlphaEarth, proibido `SEN2SR` (pixels sintéticos em evidência PEC-PCD), proibido `FABDEM` (`CC BY-NC-SA`), proibido `OmniCloudMask V1` (`CC BY-NC`) e zero decisão jurídica automatizada por OCR.
+
+---
+
+## 1. Posicionamento Soberano Pós-NICFI
+
+O programa gratuito **NICFI / PlanetScope** foi encerrado em **janeiro de 2025** e a licitação da nova fase foi cancelada pela Noruega em **setembro de 2025**. Em vez de depender de uma fonte extinta ou de caixas-pretas proprietárias, o `OpenDelta-VHR` opera uma **cascata multissensor honesta em 4 camadas**:
+
+| Camada | Sensor / Fonte Aberta | Papel na Cascata | Limite Físico Declarado |
+| :--- | :--- | :--- | :--- |
+| **1. Âncora & Triagem Contínua** | **`Sentinel-2 L2A (10 m)`** *(Element84 Earth Search STAC / INPE BDC)* | Âncora pré-corte (`31/07/2019` CMN 5.303, `31/12/2020` EUDR ou `cutoff_date` customizável) + triagem espectral *Change-First* (`ΔNDVI` / `ΔNBR` + máscara `SCL`). | Resolução espacial 10 m; sujeita a nuvens tropicais. |
+| **2. Refinamento VHR Real (2 m)** | **`CBERS-4A WPM L4 (2 m)`** *(INPE BDC STAC `CB4A-WPM-L4-DN-1` / `CB4A-WPM-PCA-FUSED-1`, CC-BY)* | Evidência cartográfica de alta resolução **real** pós-2020 com **validação estrita de nível `L4` ortorretificado** (rejeita `L2`/`L2B`) e **corregistro sub-pixel físico** por correlação de fase FFT multi-tile (princípio AROSICS). | Lançado em `20/12/2019` (não cobre 2008 nem jul/2019) e revisita nominal de 31 dias. |
+| **3. Fallback de Nuvens Persistentes** | **`Sentinel-1 RTC SAR`** *(INPE BDC STAC `sentinel-1-rtc-1` — `Gamma0_VV` / `Gamma0_VH`)* | Cobertura ativa banda-C independente de nuvens na Amazônia Legal. Sob cobertura óptica bloqueada, marca transparentemente `"pendente_janela_optica_vhr"` (nunca inventa geometria sob nuvem). | Banda-C não modela micro-hidrografia sob dossel fechado. |
+| **4. Conector `BYO-Key` Agnóstico** | **STAC / COG / TMS** *(Planet TFO, Brasil MAIS, SCCON, ortofotos estaduais)* | Interface plugável via variável de ambiente (`BYOKeyProviderConfig`) para OEMAs/cooperativas plugarem licenças próprias sem *vendor lock-in* no núcleo `GPL-3.0`. | Credencial externa sob governança do contratante. |
+
+---
+
+## 2. Arquitetura & Imutabilidade da Base 2008 (`v0`)
+
+1. **Base `v0` (2008) Imutável com SHA-256:** o `OpenDelta-VHR` **nunca** tenta reconstruir artificialmente julho/2008 com Landsat 30 m e **nunca** reescreve análises estaduais homologadas. A base de referência `v0` é congelada (`ref_base_version_id` + `v0_sha256`).
+2. **Cirurgia Topológica Versionada (`v0 → v1`):** gera um **DeltaPack** (`.gpkg` + `.parquet` + manifesto SHA-256) contendo:
+   - `base_ref_v0_immutable` (intacta),
+   - `delta_polygons_v1` (apenas os polígonos alterados pós-`cutoff_date`),
+   - `base_ref_v1_candidate` (`(v0 \ delta) ∪ delta`, sem sobreposições nem slivers, marcado `pendente_revisao_humana`).
+3. **Validador ISO 19157:2013 + PEC-PCD (ET-CQDG):** audita completude, validade OGC, sobreposições, slivers, conservação de área, domínio `SICAR AD` e **RMSE / CE90 / classe PEC-PCD real por cena** (nunca promete Classe A 1:10.000 sem comprovação). Compatível com o modelo conceitual de `Rural-Environmental-Registry/geo-dataset-readiness`.
+4. **Dossiê Visual 2m + Plugin PyQGIS HITL (`opendelta_hitl`):** gera dossiê HTML autocontido com recortes reais de satélite lado a lado e entrega o DeltaPack + GeoTIFF 2m corregistrado para revisão humana no QGIS com trilha de auditoria encadeada por SHA-256 (`hitl_audit_log.jsonl`) e **zero decisão jurídica automatizada por OCR**.
+
+---
+
+## 3. Resultados Reais do Piloto em 2 Biomas Contrastantes (`pilot_outputs/`)
+
+Executado ao vivo via `scripts/run_pilot_2m.py` sobre **2 imóveis CAR reais** com alertas **PRODES pós-31/07/2019**, consumindo recortes COG reais via STAC aberto (Element84 Earth Search + INPE Brazil Data Cube):
+
+| Métrica Medida (Real) | Piloto 1 — **Cerrado (São Desidério / BA)** | Piloto 2 — **Amazônia Legal (Moju / PA)** |
+| :--- | :--- | :--- |
+| **Imóvel CAR** | `BA-2928901-5D6B5799F9B24475A042F72CC799EC03` | `PA-1504703-23D241AE20B94580974CF584DC9D2EA3` |
+| **Área CAR / Módulos Fiscais** | `499,60 ha` (`7,69 MF` · CMN 5.267 + 5.303) | `350,02 ha` (`5,00 MF` · CMN 5.267 + 5.303) |
+| **Alerta PRODES pós-31/07/2019** | `156,87 ha` (`31,37%`) | `159,33 ha` (`45,53%`) |
+| **Âncora Sentinel-2 (`≤ 31/07/2019`)** | `S2A_23LMF_20190704_1_L2A` (`2019-07-04`) | `S2A_22MGC_20190720_0_L2A` (`2019-07-20`) |
+| **Triagem Sentinel-2 Recente** | `S2B_23LMF_20260930_0_L2A` (`2026-09-30`, `0,0%` nuvem) | `S2C_22MGC_20261031_0_L2A` (`2026-10-31`, `2,59%` nuvem) |
+| **VHR Real `CBERS-4A WPM L4 (2 m)`** | `CBERS4A_WPM_PCA_RGB321_20260903_204_129` (`L4-PCA-FUSED`) + `CBERS_4A_WPM_20261009_203_129_L4` | `CBERS4A_WPM_PCA_RGB321_20261031_211_116` (`L4-PCA-FUSED`) + `CBERS_4A_WPM_20261031_211_116_L4` |
+| **Fallback `Sentinel-1 RTC SAR`** | Não necessário (céu limpo) | `S1D_IW_RTCH_1SDV_20260729_003886_007049_3923` (`VV=-7,42 dB`, `VH=-13,51 dB`) |
+| **Corregistro Sub-Pixel (ΔX / ΔY)** | `-0,06 m` / `-1,41 m` (`9/9` tie-points · conf. `1,00`) | `+0,12 m` / `+9,24 m` (`9/9` tie-points · conf. `1,00`) |
+| **RMSE Radial / CE90 / PEC-PCD Real** | **`2,99 m` / `4,53 m` · `Classe B (1:10.000)` · `Classe A (1:25.000)`** | **`2,17 m` / `3,29 m` · `Classe B (1:10.000)` · `Classe A (1:25.000)`** |
+| **Delta Espectral `v1` Detectado** | **`153,27 ha`** (`4` pol. — 97,7% aderência ao PRODES) | **`279,53 ha`** (`3` pol. — captura abertura total pós-2019) |
+| **ISO 19157:2013 & Selo** | **`100,0/100` · `APROVADO_PARA_FILA_HITL`** (`0` inválidas, `0` overlaps) | **`100,0/100` · `APROVADO_COM_RESSALVA_NUVEM_SAR`** (`0` inválidas, `0` overlaps) |
+| **Dossiê Visual 2m** | `pilot_outputs/cerrado_ba_sao_desiderio/dossier_BA-2928901-5D6B5799F9B24475A042F72CC799EC03.html` | `pilot_outputs/amazonia_pa_moju/dossier_PA-1504703-23D241AE20B94580974CF584DC9D2EA3.html` |
+
+Índice consolidado dos dossiês: [`pilot_outputs/dossier_piloto.html`](pilot_outputs/dossier_piloto.html) · Métricas completas: [`pilot_outputs/pilot_metrics.json`](pilot_outputs/pilot_metrics.json).
+
+---
+
+## 4. Como Executar Localmente
+
+```bash
+# Instalar dependências (Python 3.11+ / uv)
+uv sync --extra dev
+
+# Executar suíte completa de testes (unitários + integridade do piloto real)
+uv run pytest -q
+
+# Consultar cascata STAC ao vivo para qualquer bbox WGS84
+uv run opendelta-vhr probe-stac --bbox -45.2846 -12.9526 -45.2397 -12.9319 --cutoff-date 2019-07-31
+
+# Reexecutar o piloto real nos 2 biomas (Cerrado + Amazônia Legal)
+uv run python scripts/run_pilot_2m.py
+```
+
+### Instalação do Plugin PyQGIS HITL (`opendelta_hitl`)
+
+Copie ou crie link simbólico de `src/opendelta_vhr/qgis_plugin/opendelta_hitl` para a pasta de plugins do QGIS 3.28+:
+
+```bash
+ln -s "$(pwd)/src/opendelta_vhr/qgis_plugin/opendelta_hitl" \
+  ~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/opendelta_hitl
+```
+
+No QGIS, ative **OpenDelta-VHR HITL Reviewer**, carregue qualquer `deltapack_*_v1.gpkg` (os GeoTIFFs `cbers4a_2m_coreg_*.tif` da mesma pasta são carregados automaticamente) e registre decisões humanas auditáveis (`APROVADO_HITL`, `REJEITADO_HITL`, `PROTOCOLO_ESTADUAL_ANEXADO`) com cadeia SHA-256 em `hitl_audit_log.jsonl`.
+
+---
+
+## 5. Estrutura do Repositório
+
+```text
+opendelta-vhr/
+├── LICENSE                             # GNU GPL-3.0-or-later integral
+├── pyproject.toml                      # Dependências e configuração uv/pytest
+├── README.md
+├── src/opendelta_vhr/
+│   ├── config.py                       # cutoff_date DPG, política anti-lock-in e contrato BYO-Key
+│   ├── stac.py                         # Cliente STAC (Element84 + INPE BDC), trava estrita CBERS-4A L4 e COG windowing
+│   ├── coregister.py                   # Corregistro sub-pixel FFT multi-tile (AROSICS) + PEC-PCD (ET-CQDG)
+│   ├── delta_engine.py                 # Change-First (dNDVI/dNBR/SCL), v0 imutável SHA-256 e cirurgia topológica v1
+│   ├── iso19157.py                     # Validador ISO 19157:2013 + PEC-PCD (geo-dataset-readiness)
+│   ├── dossier.py                      # Gerador do Dossiê Visual 2m HTML/PDF autocontido + PNGs com vetores
+│   ├── pipeline.py                     # Orquestrador ponta a ponta
+│   ├── cli.py                          # CLI `opendelta-vhr`
+│   └── qgis_plugin/opendelta_hitl/     # Plugin PyQGIS HITL com trilha SHA-256 (zero decisão por OCR)
+├── scripts/
+│   └── run_pilot_2m.py                 # Piloto real Cerrado (BA) × Amazônia Legal (PA)
+├── pilot_outputs/                      # Evidências reais (PNGs 2m/S2/SAR, GeoPackages, ISO 19157 JSON, HTMLs)
+└── tests/
+    └── test_opendelta_core.py          # 16 testes (L4 guard, coreg, v0 imutável, ISO 19157, HITL, piloto real)
+```

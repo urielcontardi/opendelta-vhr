@@ -1,0 +1,17 @@
+{
+  "cod_imovel": "BA-2928901-5D6B5799F9B24475A042F72CC799EC03",
+  "ref_base_version_id": "v0-20080722-04cdd138ee57",
+  "v0_sha256": "04cdd138ee57b7158d0db046f67858425e77f37bde78aaf23cceb1bfacdee6ef",
+  "delta_version_id": "v1",
+  "cutoff_date": "2019-07-31",
+  "gpkg_filename": "deltapack_BA-2928901-5D6B5799F9B24475A042F72CC799EC03_v1.gpkg",
+  "gpkg_sha256": "a04cb5803960e024f72f0a327b00d3809e9a2e7349ee48550c360148c23ccd09",
+  "geoparquet_filename": "delta_BA-2928901-5D6B5799F9B24475A042F72CC799EC03_v1.parquet",
+  "neutral_classification": "evidencia_alteracao_cobertura_pos_corte_revisao_humana",
+  "layers": [
+    "base_ref_v0_immutable",
+    "delta_polygons_v1",
+    "base_ref_v1_candidate",
+    "prodes_alert_reference"
+  ]
+}
