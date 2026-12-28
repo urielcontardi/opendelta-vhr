@@ -1,0 +1,22 @@
+{
+  "name": "opendelta-vhr-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "render:pitch": "remotion render src/index.ts OpenDeltaPitch ../submissao/OpenDelta-VHR_Pitch_Final_3min.mp4 --gl=angle-egl --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%",
+    "render:prototipo": "remotion render src/index.ts OpenDeltaPrototipo ../submissao/OpenDelta-VHR_Prototipo_Final_3min.mp4 --gl=angle-egl --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%",
+    "render:pitch:novoice": "remotion render src/index.ts OpenDeltaPitch stems/OpenDelta-VHR_Pitch_no_voice.mp4 --props='{\"voiceEnabled\":false}' --gl=angle-egl --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%",
+    "render:prototipo:novoice": "remotion render src/index.ts OpenDeltaPrototipo stems/OpenDelta-VHR_Prototipo_no_voice.mp4 --props='{\"voiceEnabled\":false}' --gl=angle-egl --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.242",
+    "@remotion/media-utils": "^4.0.242",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.242"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.1",
+    "typescript": "^5.7.2"
+  }
+}

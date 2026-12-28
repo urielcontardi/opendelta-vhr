@@ -1,0 +1,222 @@
+{
+  "track": "pitch",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "total_seconds": 161.68,
+  "total_frames": 4850,
+  "bgm_file": "audio_pitch/bgm.wav",
+  "scenes": [
+    {
+      "id": "V1_01_apagao_pos_nicfi",
+      "chapter": "01 · Apagão Pós-NICFI",
+      "title": "Resposta Soberana Pós-NICFI · +5,4M Imóveis no CAR",
+      "spoken_text": "Em janeiro de dois mil e vinte e cinco encerrou o Planet gratuito do NÍKIFI — e em setembro a Noruega cancelou a nova licitação. Enquanto isso, mais de cinco vírgula quatro milhões de imóveis dependem de bases estaduais que levam mais de dois anos e milhões de reais para atualizar. Para o Desafio Dois, criamos o OpenDelta Vê Agá Érre: a resposta aberta e soberana pós-NÍKIFI.",
+      "caption_text": "Apagão Pós-NICFI: PlanetScope gratuito encerrou em jan/2025 e a licitação foi cancelada em set/2025. +5,4M imóveis dependem de bases estaduais (> 2 anos e milhões de reais). Apresentamos o OpenDelta-VHR (InovaCAR · Desafio 2).",
+      "audio_file": "audio_pitch/V1_01_apagao_pos_nicfi.mp3",
+      "duration_s": 21.5,
+      "scene_total_s": 22.0,
+      "pad_after_s": 0.5,
+      "start_s": 0.3,
+      "start_frame": 9,
+      "duration_frames": 660,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.26,
+          "text": "Apagão Pós-NICFI:"
+        },
+        {
+          "start": 1.26,
+          "end": 7.339,
+          "text": "PlanetScope gratuito encerrou em jan/2025 e a licitação foi cancelada em set/2025."
+        },
+        {
+          "start": 7.339,
+          "end": 16.111,
+          "text": "+5,4M imóveis dependem de bases estaduais (> 2 anos e milhões de reais)."
+        },
+        {
+          "start": 16.111,
+          "end": 21.5,
+          "text": "Apresentamos o OpenDelta-VHR (InovaCAR · Desafio 2)."
+        }
+      ]
+    },
+    {
+      "id": "V1_02_cascata_4_sensores",
+      "chapter": "02 · Cascata 4 Sensores",
+      "title": "Sentinel-2 L2A · CBERS-4A WPM L4 (2 m) · Sentinel-1 SAR · BYO-Key",
+      "spoken_text": "Sem caixas-pretas nem pixels sintéticos, operamos uma cascata aberta de quatro sensores. O Sentinel Dois ancora julho de dois mil e dezenove e filtra onde houve mudança. Entra o Cébers quatro A Éle quatro de dois metros reais do INPE com corregistro sub-pixel físico — lançado em dezembro de dois mil e dezenove, com revisita de trinta e um dias. Sob nuvens entra o radar Sentinel Um És-A-Érre; e qualquer órgão pluga chaves via Bê Ípsilon Ó Key.",
+      "caption_text": "Cascata 4 Sensores (0 GEE · 0 SEN2SR · 0 FABDEM): S2 L2A 10 m (âncora 31/07/2019) → CBERS-4A WPM L4 2 m (INPE · pós-20/12/2019 · revisita 31 d) + corregistro FFT → Sentinel-1 RTC SAR → conector BYO-Key (STAC/COG/TMS).",
+      "audio_file": "audio_pitch/V1_02_cascata_4_sensores.mp3",
+      "duration_s": 26.74,
+      "scene_total_s": 27.24,
+      "pad_after_s": 0.5,
+      "start_s": 22.3,
+      "start_frame": 669,
+      "duration_frames": 817,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 10.323,
+          "text": "Cascata 4 Sensores (0 GEE · 0 SEN2SR · 0 FABDEM): S2 L2A 10 m (âncora 31/07/2019) →"
+        },
+        {
+          "start": 10.323,
+          "end": 20.148,
+          "text": "CBERS-4A WPM L4 2 m (INPE · pós-20/12/2019 · revisita 31 d) + corregistro FFT →"
+        },
+        {
+          "start": 20.148,
+          "end": 26.74,
+          "text": "Sentinel-1 RTC SAR → conector BYO-Key (STAC/COG/TMS)."
+        }
+      ]
+    },
+    {
+      "id": "V1_03_resultados_ba_pa",
+      "chapter": "03 · Pilotos Reais (BA & PA)",
+      "title": "São Desidério/BA (97,7% PRODES) × Moju/PA (+9,24 m + SAR)",
+      "spoken_text": "Validamos ao vivo em dois imóveis reais. Em São Desidério, na Bahia, detectamos cento e cinquenta e três vírgula vinte e sete hectares — noventa e sete vírgula sete por cento de aderência ao PRODES — com erro radial de dois vírgula noventa e nove metros. Em Moju, no Pará, corrigimos nove vírgula vinte e quatro metros reais para erro de dois vírgula dezessete metros, com radar Sentinel Um És-A-Érre sob nuvens. Nos dois biomas: Pê Équi Pê Cê Dê Classe B um para dez mil, Classe A um para vinte e cinco mil e Íso dezenove mil cento e cinquenta e sete cem em cem.",
+      "caption_text": "Piloto Real 2 Biomas (pilot_metrics.json): São Desidério/BA — 153,27 ha (97,7% PRODES), RMSE 2,99 m · Moju/PA — correção +9,24 m → RMSE 2,17 m + Sentinel-1 SAR (-7,42 dB) sob nuvem · Ambos: PEC-PCD Classe B (1:10.000) / Classe A (1:25.000) · ISO 19157: 100/100.",
+      "audio_file": "audio_pitch/V1_03_resultados_ba_pa.mp3",
+      "duration_s": 32.71,
+      "scene_total_s": 33.26,
+      "pad_after_s": 0.55,
+      "start_s": 49.54,
+      "start_frame": 1486,
+      "duration_frames": 998,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 7.734,
+          "text": "Piloto Real 2 Biomas (pilot_metrics.json): São Desidério/BA —"
+        },
+        {
+          "start": 7.734,
+          "end": 16.355,
+          "text": "153,27 ha (97,7% PRODES), RMSE 2,99 m · Moju/PA — correção +9,24 m →"
+        },
+        {
+          "start": 16.355,
+          "end": 23.708,
+          "text": "RMSE 2,17 m + Sentinel-1 SAR (-7,42 dB) sob nuvem · Ambos:"
+        },
+        {
+          "start": 23.708,
+          "end": 32.71,
+          "text": "PEC-PCD Classe B (1:10.000) / Classe A (1:25.000) · ISO 19157: 100/100."
+        }
+      ]
+    },
+    {
+      "id": "V1_04_cirurgia_v0_hitl",
+      "chapter": "04 · Cirurgia v0→v1 & PyQGIS HITL",
+      "title": "Base 2008 Imutável SHA-256 · DeltaPack v1 · Zero OCR · UN DPGA",
+      "spoken_text": "Para evitar retrabalho estadual, congelamos a base de dois mil e oito como versão zero imutável com hash criptográfico. O motor aplica cirurgia topológica apenas nos polígonos alterados e entrega o DeltaPack ao nosso plugin Pái Quê Gis — com revisão humana em cadeia SHA duzentos e cinquenta e seis e zero decisão jurídica por Ó Cê Érre. Com data de corte configurável, escala globalmente como Bem Público Digital.",
+      "caption_text": "Base 2008 congelada (v0 imutável SHA-256) → cirurgia topológica v1 (0 overlaps · 0 slivers) → Plugin PyQGIS HITL (cadeia SHA-256 · ZERO decisão jurídica por OCR) + cutoff_date configurável (CMN 5.303 · EUDR · UN DPGA).",
+      "audio_file": "audio_pitch/V1_04_cirurgia_v0_hitl.mp3",
+      "duration_s": 23.45,
+      "scene_total_s": 23.95,
+      "pad_after_s": 0.5,
+      "start_s": 82.8,
+      "start_frame": 2484,
+      "duration_frames": 718,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 8.726,
+          "text": "Base 2008 congelada (v0 imutável SHA-256) → cirurgia topológica v1 (0 overlaps ·"
+        },
+        {
+          "start": 8.726,
+          "end": 14.07,
+          "text": "0 slivers) → Plugin PyQGIS HITL (cadeia SHA-256 ·"
+        },
+        {
+          "start": 14.07,
+          "end": 22.468,
+          "text": "ZERO decisão jurídica por OCR) + cutoff_date configurável (CMN 5.303 · EUDR ·"
+        },
+        {
+          "start": 22.468,
+          "end": 23.45,
+          "text": "UN DPGA)."
+        }
+      ]
+    },
+    {
+      "id": "V1_05_land_expand_tco",
+      "chapter": "05 · Land-and-Expand D-21 & TCO",
+      "title": "Dossiê 2 m PIX (R$ 299) → Escudo Carteira (R$ 1.290/mês) · TCO R$ 66,8 mil",
+      "spoken_text": "O núcleo em Gê Pê Éle três é gratuito para OEMAs e S-F-B, com TCO piloto estadual de sessenta e seis mil e oitocentos reais — economia acima de oitenta e cinco por cento. Já a receita privada acelera logo após o Demodêi de dez de junho de dois mil e vinte e sete, com a Ê U Dê Érre em trinta de junho e a Sê Éme Éne cinco mil trezentos e três em primeiro de julho: consultorias compram o Dossiê Visual dois metros por duzentos e noventa e nove reais no PIX — pronto para A Érre Tê — e convertem no plano Escudo Carteira de mil duzentos e noventa reais por mês, com equilíbrio em vinte e quatro escritórios.",
+      "caption_text": "Núcleo GPL-3.0-or-later (R$ 0 OEMA/SFB) · TCO Piloto OEMA R$ 66,8 mil Ano 1 (> 85% economia). Demoday 10/06/2027 → D-20 EUDR (30/06) + D-21 CMN 5.303 (01/07): Dossiê Visual 2 m PIX (R$ 299, pronto p/ ART) → Escudo Carteira (R$ 1.290/mês MRR · breakeven 24 escritórios).",
+      "audio_file": "audio_pitch/V1_05_land_expand_tco.mp3",
+      "duration_s": 33.05,
+      "scene_total_s": 33.55,
+      "pad_after_s": 0.5,
+      "start_s": 106.75,
+      "start_frame": 3202,
+      "duration_frames": 1006,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 4.139,
+          "text": "Núcleo GPL-3.0-or-later (R$ 0 OEMA/SFB) ·"
+        },
+        {
+          "start": 4.139,
+          "end": 9.287,
+          "text": "TCO Piloto OEMA R$ 66,8 mil Ano 1 (> 85% economia)."
+        },
+        {
+          "start": 9.287,
+          "end": 18.078,
+          "text": "Demoday 10/06/2027 → D-20 EUDR (30/06) + D-21 CMN 5.303 (01/07):"
+        },
+        {
+          "start": 18.078,
+          "end": 29.479,
+          "text": "Dossiê Visual 2 m PIX (R$ 299, pronto p/ ART) → Escudo Carteira (R$ 1.290/mês MRR ·"
+        },
+        {
+          "start": 29.479,
+          "end": 33.05,
+          "text": "breakeven 24 escritórios)."
+        }
+      ]
+    },
+    {
+      "id": "V1_06_cta_ponte_prototipo",
+      "chapter": "06 · Código Aberto & Ponte ao Protótipo",
+      "title": "GPL-3.0-or-later · 21 Testes · Plano 90 Dias · Vídeo do Protótipo",
+      "spoken_text": "OpenDelta Vê Agá Érre: código aberto pós-NÍKIFI, vinte e um testes automatizados e rigor cartográfico sem pixels sintéticos. Na Fase Dois, implantaremos numa OEMA e validaremos a tração pré-primeiro de julho. No vídeo do Protótipo, veja o Workbench dois metros, o radar És-A-Érre e a fila Agá I Tê Éle rodando ao vivo.",
+      "caption_text": "OpenDelta-VHR · GPL-3.0-or-later · 21 testes · Pós-NICFI soberano · Fase 2: ACT OEMA no QGIS + tração D-21 + UN DPGA. ▶ No Vídeo do Protótipo, veja o Web Workbench 2 m, Sentinel-1 SAR e Fila HITL ao vivo!",
+      "audio_file": "audio_pitch/V1_06_cta_ponte_prototipo.mp3",
+      "duration_s": 20.28,
+      "scene_total_s": 20.93,
+      "pad_after_s": 0.65,
+      "start_s": 140.3,
+      "start_frame": 4209,
+      "duration_frames": 628,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 7.557,
+          "text": "OpenDelta-VHR · GPL-3.0-or-later · 21 testes · Pós-NICFI soberano · Fase 2:"
+        },
+        {
+          "start": 7.557,
+          "end": 11.688,
+          "text": "ACT OEMA no QGIS + tração D-21 + UN DPGA."
+        },
+        {
+          "start": 11.688,
+          "end": 20.28,
+          "text": "▶ No Vídeo do Protótipo, veja o Web Workbench 2 m, Sentinel-1 SAR e Fila HITL ao vivo!"
+        }
+      ]
+    }
+  ]
+}

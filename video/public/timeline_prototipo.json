@@ -1,0 +1,233 @@
+{
+  "track": "prototipo",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "total_seconds": 159.07,
+  "total_frames": 4772,
+  "bgm_file": "audio_prototipo/bgm.wav",
+  "scenes": [
+    {
+      "id": "V2_01_abertura",
+      "chapter": "01 · Demonstração ao Vivo",
+      "title": "OpenDelta-VHR · Web Workbench Cartográfico 2 m (:8502)",
+      "spoken_text": "Esta é a demonstração técnica ao vivo do OpenDelta Vê Agá Érre no Web Workbench.",
+      "caption_text": "OpenDelta-VHR · Demonstração técnica ao vivo no Web Workbench (:8502 · InovaCAR Desafio 2).",
+      "audio_file": "audio_prototipo/V2_01_abertura.mp3",
+      "duration_s": 5.42,
+      "scene_total_s": 5.77,
+      "pad_after_s": 0.35,
+      "start_s": 0.3,
+      "start_frame": 9,
+      "duration_frames": 173,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 4.216,
+          "text": "OpenDelta-VHR · Demonstração técnica ao vivo no Web Workbench (:8502 ·"
+        },
+        {
+          "start": 4.216,
+          "end": 5.42,
+          "text": "InovaCAR Desafio 2)."
+        }
+      ]
+    },
+    {
+      "id": "V2_02_slider_ba_cerrado",
+      "chapter": "02 · Comparador 2 m · São Desidério/BA",
+      "title": "S2 2019 × S2 2026 × CBERS-4A WPM L4 (2 m) · RMSE 2,99 m · 97,7% PRODES",
+      "spoken_text": "Começamos em São Desidério, no Cerrado baiano, num imóvel real de quatrocentos e noventa e nove vírgula sessenta hectares. Arrastando o slider entre Sentinel Dois de julho de dois mil e dezenove e dois mil e vinte e seis, surge a abertura pós-corte. Trocando para o Cébers quatro A Éle quatro de dois metros reais do INPE e alternando os vetores do GeoPackage, vemos bordas nítidas sem pixels sintéticos: erro radial de dois vírgula noventa e nove metros, Pê Équi Pê Cê Dê Classe B um para dez mil e Classe A um para vinte e cinco mil, cento e cinquenta e três vírgula vinte e sete hectares — noventa e sete vírgula sete por cento do PRODES — e Íso cem em cem.",
+      "caption_text": "São Desidério/BA (499,60 ha · 7,69 MF): slider S2 2019 × S2 2026 × CBERS-4A WPM L4 2 m real + vetores CAR/PRODES/Delta v1 · RMSE 2,99 m · PEC-PCD Classe B 1:10k / Classe A 1:25k · 153,27 ha (97,7% PRODES) · ISO 19157: 100/100.",
+      "audio_file": "audio_prototipo/V2_02_slider_ba_cerrado.mp3",
+      "duration_s": 37.1,
+      "scene_total_s": 37.95,
+      "pad_after_s": 0.85,
+      "start_s": 6.07,
+      "start_frame": 182,
+      "duration_frames": 1138,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 6.488,
+          "text": "São Desidério/BA (499,60 ha · 7,69 MF):"
+        },
+        {
+          "start": 6.488,
+          "end": 20.297,
+          "text": "slider S2 2019 × S2 2026 × CBERS-4A WPM L4 2 m real + vetores CAR/PRODES/Delta v1 ·"
+        },
+        {
+          "start": 20.297,
+          "end": 33.939,
+          "text": "RMSE 2,99 m · PEC-PCD Classe B 1:10k / Classe A 1:25k · 153,27 ha (97,7% PRODES) ·"
+        },
+        {
+          "start": 33.939,
+          "end": 37.1,
+          "text": "ISO 19157: 100/100."
+        }
+      ]
+    },
+    {
+      "id": "V2_03_slider_pa_amazonia_sar",
+      "chapter": "03 · Amazônia sob Nuvem · Moju/PA",
+      "title": "Correção +9,24 m → RMSE 2,17 m · CBERS-4A 2 m × Sentinel-1 RTC SAR",
+      "spoken_text": "Trocamos para Moju, na Amazônia paraense, num imóvel de trezentos e cinquenta hectares. Aqui o corregistro físico corrigiu nove vírgula vinte e quatro metros reais em nove de nove pontos de controle, derrubando o erro para dois vírgula dezessete metros. Selecionando o modo Cébers dois metros contra Sentinel Um És-A-Érre e arrastando o divisor sobre a nuvem cúmulus, o radar banda C revela a textura do solo abaixo da nuvem — com Íso dezenove mil cento e cinquenta e sete cem em cem e ressalva transparente.",
+      "caption_text": "Moju/PA (350,02 ha · 5,00 MF · Amazônia Legal): correção +9,24 m (9/9 tie-points) → RMSE 2,17 m · slider CBERS-4A 2 m × Sentinel-1 RTC SAR (VV = -7,42 dB) perfurando nuvens · ISO 19157: 100/100 (APROVADO_COM_RESSALVA_NUVEM_SAR).",
+      "audio_file": "audio_prototipo/V2_03_slider_pa_amazonia_sar.mp3",
+      "duration_s": 29.35,
+      "scene_total_s": 30.2,
+      "pad_after_s": 0.85,
+      "start_s": 44.02,
+      "start_frame": 1321,
+      "duration_frames": 906,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 10.827,
+          "text": "Moju/PA (350,02 ha · 5,00 MF · Amazônia Legal): correção +9,24 m (9/9 tie-points) →"
+        },
+        {
+          "start": 10.827,
+          "end": 12.523,
+          "text": "RMSE 2,17 m ·"
+        },
+        {
+          "start": 12.523,
+          "end": 22.436,
+          "text": "slider CBERS-4A 2 m × Sentinel-1 RTC SAR (VV = -7,42 dB) perfurando nuvens ·"
+        },
+        {
+          "start": 22.436,
+          "end": 29.35,
+          "text": "ISO 19157: 100/100 (APROVADO_COM_RESSALVA_NUVEM_SAR)."
+        }
+      ]
+    },
+    {
+      "id": "V2_04_fila_hitl_sha256",
+      "chapter": "04 · Fila HITL · Analista Luana",
+      "title": "Decisão Humana (Zero OCR) → Cadeia Append-Only SHA-256 ao Vivo",
+      "spoken_text": "Na aba Fila Agá I Tê Éle, quem decide é sempre a analista estadual — zero decisão jurídica por Ó Cê Érre. Selecionamos o polígono candidato de São Desidério, informamos o protocolo do INEMA e a nota visual em dois metros, e clicamos em Aprovar Delta versão um. Instantaneamente, o sistema grava o evento na cadeia SHA duzentos e cinquenta e seis verificada ao vivo, no mesmo formato do plugin Pái Quê Gis.",
+      "caption_text": "Aba Fila HITL (ZERO decisão jurídica por OCR): analista Luana seleciona Delta v1, informa protocolo estadual e aprova → cadeia SHA-256 atualizada e verificada ao vivo (Cadeia Íntegra · compatível com Plugin PyQGIS opendelta_hitl).",
+      "audio_file": "audio_prototipo/V2_04_fila_hitl_sha256.mp3",
+      "duration_s": 25.51,
+      "scene_total_s": 26.36,
+      "pad_after_s": 0.85,
+      "start_s": 74.22,
+      "start_frame": 2227,
+      "duration_frames": 791,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 9.103,
+          "text": "Aba Fila HITL (ZERO decisão jurídica por OCR): analista Luana seleciona Delta v1,"
+        },
+        {
+          "start": 9.103,
+          "end": 13.261,
+          "text": "informa protocolo estadual e aprova →"
+        },
+        {
+          "start": 13.261,
+          "end": 20.453,
+          "text": "cadeia SHA-256 atualizada e verificada ao vivo (Cadeia Íntegra ·"
+        },
+        {
+          "start": 20.453,
+          "end": 25.51,
+          "text": "compatível com Plugin PyQGIS opendelta_hitl)."
+        }
+      ]
+    },
+    {
+      "id": "V2_05_dossie_e_deltapack",
+      "chapter": "05 · Dossiê 2 m & DeltaPack .gpkg",
+      "title": "Dossiê HTML/PDF Autocontido · GeoPackage v1 · Cascata Pós-NICFI",
+      "spoken_text": "Na aba Dossiê dois metros e Escala, baixamos o GeoPackage DeltaPack versão um para o QGIS — mantendo a base de dois mil e oito congelada e separada dos deltas — e conferimos a cascata aberta pós-NÍKIFI. Abaixo, a prévia integrada do Dossiê Visual autocontido exibe os quatro painéis reais, Pê Équi Pê Cê Dê, selo Íso e hash SHA duzentos e cinquenta e seis, pronto para A Érre Tê ou análise da OEMA.",
+      "caption_text": "Aba Dossiê 2 m & Escala: download DeltaPack v1 (.gpkg com base v0 2008 intacta), cascata pós-NICFI e prévia integrada do Dossiê Visual 2 m HTML/PDF autocontido (SHA-256 · pronto para ART / OEMA).",
+      "audio_file": "audio_prototipo/V2_05_dossie_e_deltapack.mp3",
+      "duration_s": 23.98,
+      "scene_total_s": 24.83,
+      "pad_after_s": 0.85,
+      "start_s": 100.58,
+      "start_frame": 3017,
+      "duration_frames": 745,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 9.94,
+          "text": "Aba Dossiê 2 m & Escala: download DeltaPack v1 (.gpkg com base v0 2008 intacta),"
+        },
+        {
+          "start": 9.94,
+          "end": 20.998,
+          "text": "cascata pós-NICFI e prévia integrada do Dossiê Visual 2 m HTML/PDF autocontido (SHA-256 ·"
+        },
+        {
+          "start": 20.998,
+          "end": 23.98,
+          "text": "pronto para ART / OEMA)."
+        }
+      ]
+    },
+    {
+      "id": "V2_06_byokey_e_dpg_global",
+      "chapter": "06 · BYO-Key & DPG Global",
+      "title": "cutoff_date Parametrizável (CMN / EUDR / CO-RURAL) · STAC/COG/TMS",
+      "spoken_text": "Por fim, na aba Bê Ípsilon Ó Key e Dê Pê Gê Global, alternamos a data de corte ao vivo de dois mil e dezenove para trinta e um de dezembro de dois mil e vinte da Ê U Dê Érre e para a Colômbia — sem alterar código. Ao lado, o núcleo Gê Pê Éle três bloqueia fontes proprietárias e pixels sintéticos, enquanto conectores Éstac, Cógue e Tê Éme Ésse plugam Brasil MAIS, Planet T-F-O ou ortofotos estaduais por variável de ambiente.",
+      "caption_text": "Aba BYO-Key & DPG Global: cutoff_date configurável (2019-07-31 CMN 5.303 → 2020-12-31 EUDR → CO-RURAL) · GPL-3.0-or-later · fontes bloqueadas (GEE, SEN2SR, FABDEM) · conectores STAC/COG/TMS via env var.",
+      "audio_file": "audio_prototipo/V2_06_byokey_e_dpg_global.mp3",
+      "duration_s": 25.15,
+      "scene_total_s": 25.9,
+      "pad_after_s": 0.75,
+      "start_s": 125.41,
+      "start_frame": 3762,
+      "duration_frames": 777,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 9.305,
+          "text": "Aba BYO-Key & DPG Global: cutoff_date configurável (2019-07-31 CMN 5.303 →"
+        },
+        {
+          "start": 9.305,
+          "end": 19.365,
+          "text": "2020-12-31 EUDR → CO-RURAL) · GPL-3.0-or-later · fontes bloqueadas (GEE, SEN2SR,"
+        },
+        {
+          "start": 19.365,
+          "end": 25.15,
+          "text": "FABDEM) · conectores STAC/COG/TMS via env var."
+        }
+      ]
+    },
+    {
+      "id": "V2_07_encerramento",
+      "chapter": "07 · Código Aberto GPL-3.0-or-later",
+      "title": "OpenDelta-VHR · Pós-NICFI Soberano · 21 Testes · UN DPGA",
+      "spoken_text": "OpenDelta Vê Agá Érre: código aberto Gê Pê Éle três, pronto para a atualização cartográfica do CAR.",
+      "caption_text": "OpenDelta-VHR · GPL-3.0-or-later · Pós-NICFI Soberano · 21 testes · UN DPGA · InovaCAR Desafio 2.",
+      "audio_file": "audio_prototipo/V2_07_encerramento.mp3",
+      "duration_s": 6.86,
+      "scene_total_s": 7.31,
+      "pad_after_s": 0.45,
+      "start_s": 151.31,
+      "start_frame": 4539,
+      "duration_frames": 219,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 5.502,
+          "text": "OpenDelta-VHR · GPL-3.0-or-later · Pós-NICFI Soberano · 21 testes · UN DPGA ·"
+        },
+        {
+          "start": 5.502,
+          "end": 6.86,
+          "text": "InovaCAR Desafio 2."
+        }
+      ]
+    }
+  ]
+}
