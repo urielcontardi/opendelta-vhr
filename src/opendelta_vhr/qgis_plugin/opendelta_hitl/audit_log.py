@@ -16,6 +16,9 @@ ALLOWED_HITL_DECISIONS: frozenset[str] = frozenset(
         "REJEITADO_HITL",
         "PENDENTE_JANELA_OPTICA",
         "PROTOCOLO_ESTADUAL_ANEXADO",
+        "APROVAR_DELTA_V1",
+        "REJEITAR_PEDIR_VHR",
+        "ANEXAR_PROTOCOLO_ESTADUAL",
     }
 )
 

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenDelta-VHR · Workbench Cartográfico 2m (InovaCAR Desafio 2)</title>
+  <meta
+    name="description"
+    content="Workbench cartográfico aberto GPL-3.0 para comparação VHR 2m CBERS-4A pós-NICFI, corregistro sub-pixel PEC-PCD, auditoria ISO 19157, fila HITL encadeada por SHA-256 e contrato BYO-Key."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Crect x='2' y='2' width='24' height='24' rx='4' fill='%23ffffff' stroke='%23111815' stroke-width='2'/%3E%3Cline x1='14' y1='2' x2='14' y2='26' stroke='%23166534' stroke-width='2.2'/%3E%3Ccircle cx='14' cy='14' r='3' fill='%23166534'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ir para o conteúdo principal</a>
+
+  <!-- Top Editorial Masthead & Segmented Tab Bar -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="4" stroke="currentColor" stroke-width="1.75" />
+            <line x1="14" y1="2" x2="14" y2="26" stroke="#166534" stroke-width="2" />
+            <path d="M5 19 L11 11 L17 15 L23 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="14" cy="13" r="2.2" fill="#166534" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <span class="brand-name">OpenDelta-VHR</span>
+            <span class="chip chip-forest mono">GPL-3.0-or-later</span>
+            <span class="chip chip-neutral">InovaCAR · Desafio 2</span>
+          </div>
+          <p class="brand-sub">Evidência VHR 2m pós-NICFI · Corregistro PEC-PCD · Cirurgia Topológica v0→v1</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Módulos do OpenDelta-VHR Workbench">
+        <button
+          type="button"
+          class="tab-btn is-active"
+          role="tab"
+          id="tab-btn-comparator"
+          aria-selected="true"
+          aria-controls="panel-comparator"
+          data-tab="comparator"
+        >
+          Comparador 2m
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-hitl"
+          aria-selected="false"
+          aria-controls="panel-hitl"
+          data-tab="hitl"
+        >
+          Fila HITL (Analista)
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-dossier"
+          aria-selected="false"
+          aria-controls="panel-dossier"
+          data-tab="dossier"
+        >
+          Dossiê 2m &amp; Escala
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-byo"
+          aria-selected="false"
+          aria-controls="panel-byo"
+          data-tab="byo"
+        >
+          BYO-Key &amp; DPG Global
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <!-- Global Pilot Context Strip (shared between Comparator, HITL & Dossier) -->
+    <section class="pilot-strip" id="pilot-strip" aria-label="Seleção de imóvel piloto real">
+      <div class="pilot-switcher" id="pilot-switcher" role="group" aria-label="Alternar piloto real">
+        <!-- Populated dynamically from /api/v1/pilots -->
+      </div>
+      <div class="pilot-meta-strip" id="pilot-meta-strip">
+        <!-- Active CAR code, bbox, cutoff -->
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: COMPARADOR 2m (Main Optical Instrument)                   -->
+    <!-- ================================================================ -->
+    <section
+      id="panel-comparator"
+      class="tab-panel is-active"
+      role="tabpanel"
+      aria-labelledby="tab-btn-comparator"
+    >
+      <div class="comparator-layout">
+        <!-- Left: Live Interactive 2m Split-Curtain Stage -->
+        <div class="stage-column">
+          <div class="card stage-card">
+            <div class="stage-toolbar">
+              <div class="layer-pickers">
+                <label class="picker-group">
+                  <span class="picker-label">Esquerda (Antes)</span>
+                  <select id="select-left-layer" class="select-input" aria-label="Camada esquerda do comparador"></select>
+                </label>
+
+                <button
+                  type="button"
+                  id="btn-swap-layers"
+                  class="icon-btn"
+                  title="Inverter camadas esquerda e direita"
+                  aria-label="Inverter camadas esquerda e direita"
+                >
+                  ⇄
+                </button>
+
+                <label class="picker-group">
+                  <span class="picker-label">Direita (Depois)</span>
+                  <select id="select-right-layer" class="select-input" aria-label="Camada direita do comparador"></select>
+                </label>
+              </div>
+
+              <div class="overlay-toggles" role="group" aria-label="Sobreposição vetorial interativa do GeoPackage">
+                <span class="toggle-group-label">Vetores:</span>
+                <button type="button" class="toggle-chip is-on" data-overlay="car_v0" aria-pressed="true">
+                  <span class="swatch swatch-car"></span> CAR v0
+                </button>
+                <button type="button" class="toggle-chip is-on" data-overlay="prodes" aria-pressed="true">
+                  <span class="swatch swatch-prodes"></span> PRODES
+                </button>
+                <button type="button" class="toggle-chip is-on" data-overlay="delta_v1" aria-pressed="true">
+                  <span class="swatch swatch-delta"></span> Delta v1
+                </button>
+              </div>
+            </div>
+
+            <!-- Optical Split-Curtain Viewport -->
+            <div class="compare-viewport" id="compare-viewport">
+              <div class="compare-frame" id="compare-frame">
+                <img
+                  id="img-right"
+                  class="compare-img compare-img-right"
+                  alt="Camada de satélite direita"
+                  draggable="false"
+                />
+                <div class="compare-clip" id="compare-clip">
+                  <img
+                    id="img-left"
+                    class="compare-img compare-img-left"
+                    alt="Camada de satélite esquerda"
+                    draggable="false"
+                  />
+                </div>
+
+                <!-- Interactive GeoPackage SVG Vector Overlay (pixel-aligned to raster CRS) -->
+                <svg
+                  id="vector-overlay-svg"
+                  class="vector-overlay-svg"
+                  preserveAspectRatio="none"
+                  aria-label="Sobreposição vetorial CAR, PRODES e Delta v1"
+                ></svg>
+
+                <!-- Corner Sensor Telemetry Stamps -->
+                <div class="optical-stamp stamp-left" id="stamp-left"></div>
+                <div class="optical-stamp stamp-right" id="stamp-right"></div>
+
+                <!-- Hover Tooltip for Vector Features -->
+                <div class="vector-tooltip" id="vector-tooltip" hidden></div>
+
+                <!-- Draggable Split Curtain Divider & Handle -->
+                <div
+                  id="compare-divider"
+                  class="compare-divider"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Divisor de comparação de satélite (arraste ou use as setas)"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="50"
+                >
+                  <div class="divider-line"></div>
+                  <div class="divider-handle" aria-hidden="true">
+                    <span>‹</span>
+                    <span>›</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Presets & Active Scene Provenance Strip -->
+            <div class="stage-footer">
+              <div class="preset-row" id="preset-row" role="group" aria-label="Combinações rápidas de sensores"></div>
+              <div class="provenance-bar" id="provenance-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Quantitative Telemetry Column (ISO 19157, Coregistration, Topology) -->
+        <aside class="telemetry-column" aria-label="Métricas cartográficas medidas do piloto">
+          <!-- Card 1: ISO 19157 Seal -->
+          <article class="card metric-card" id="card-iso19157"></article>
+
+          <!-- Card 2: Physical Sub-pixel Coregistration & Honest PEC-PCD -->
+          <article class="card metric-card" id="card-coreg"></article>
+
+          <!-- Card 3: Versioned Topological Surgery (v0 Immutable -> v1 Delta) -->
+          <article class="card metric-card" id="card-topology"></article>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: FILA HITL (ANALISTA LUANA · ESPELHO PYQGIS)               -->
+    <!-- ================================================================ -->
+    <section
+      id="panel-hitl"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-hitl"
+      hidden
+    >
+      <div class="notice-strip" role="note">
+        <strong>Espelho Web do Plugin PyQGIS <code>opendelta_hitl</code> · Sem Decisão Jurídica por OCR:</strong>
+        a base de referência 2008 (<code>v0</code>) permanece criptograficamente imutável. Cada parecer da analista
+        estadual é gravado em cadeia append-only <code>SHA-256</code> (<code>pilot_outputs/hitl_web_audit.jsonl</code>).
+      </div>
+
+      <div class="hitl-grid">
+        <!-- Left: Polygon Queue + Analyst Decision Form -->
+        <div class="hitl-left">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Polígonos Delta v1 na Fila de Revisão</h2>
+                <p class="card-sub">Extraídos do GeoPackage real do piloto ativo — selecione o polígono para parecer.</p>
+              </div>
+              <span class="chip chip-neutral mono" id="hitl-v0-badge"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" aria-label="Tabela de polígonos candidatos Delta v1">
+                <thead>
+                  <tr>
+                    <th>Delta ID</th>
+                    <th>Área (ha)</th>
+                    <th>ΔNDVI</th>
+                    <th>RMSE 2m</th>
+                    <th>PEC-PCD</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="hitl-polygons-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Registrar Decisão Humana (HITL)</h2>
+                <p class="card-sub">Parecer técnico auditável sobre a evidência CBERS-4A 2m / Sentinel-2 / SAR.</p>
+              </div>
+              <span class="chip chip-forest">Zero OCR</span>
+            </div>
+
+            <form id="hitl-form" class="hitl-form" novalidate>
+              <div class="form-row-2">
+                <label class="field">
+                  <span class="field-label">Polígono Delta selecionado</span>
+                  <select id="hitl-delta-id" name="delta_id" class="select-input mono" required></select>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Analista OEMA (matrícula / ID)</span>
+                  <input
+                    type="text"
+                    id="hitl-analyst-id"
+                    name="analyst_id"
+                    class="text-input"
+                    value="OEMA-BA-LUANA-1042"
+                    placeholder="Ex.: OEMA-BA-LUANA-1042"
+                    required
+                  />
+                </label>
+              </div>
+
+              <label class="field">
+                <span class="field-label">Protocolo Estadual / Processo SEI (conferência manual — nunca OCR)</span>
+                <input
+                  type="text"
+                  id="hitl-protocol"
+                  name="oema_protocol"
+                  class="text-input mono"
+                  placeholder="Ex.: INEMA-BA-2026/004812 ou SEMAS-PA-2026/019204"
+                />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Nota Técnica da Revisão Visual 2m</span>
+                <textarea
+                  id="hitl-note"
+                  name="technical_note"
+                  class="textarea-input"
+                  rows="3"
+                  placeholder="Descreva a conferência visual em CBERS-4A WPM L4 2m, aderência ao PRODES ou necessidade de nova janela óptica..."
+                ></textarea>
+              </label>
+
+              <div class="decision-actions" role="group" aria-label="Ações de decisão HITL">
+                <button type="button" class="btn btn-primary" data-decision="APROVAR_DELTA_V1">
+                  Aprovar Delta v1
+                </button>
+                <button type="button" class="btn btn-danger" data-decision="REJEITAR_PEDIR_VHR">
+                  Rejeitar · Pedir VHR
+                </button>
+                <button type="button" class="btn btn-secondary" data-decision="ANEXAR_PROTOCOLO_ESTADUAL">
+                  Anexar Protocolo Estadual
+                </button>
+              </div>
+
+              <div id="hitl-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right: Live SHA-256 Audit Chain -->
+        <aside class="hitl-right">
+          <div class="card chain-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Cadeia de Auditoria SHA-256</h2>
+                <p class="card-sub">Log append-only verificado criptograficamente a cada gravação.</p>
+              </div>
+              <span class="chip chip-forest mono" id="chain-integrity-badge">Verificando…</span>
+            </div>
+
+            <div class="chain-filter-row">
+              <label class="inline-check">
+                <input type="checkbox" id="chk-filter-pilot-only" />
+                <span>Filtrar apenas imóvel ativo</span>
+              </label>
+              <span class="mono muted-sm" id="chain-count-label">0 eventos</span>
+            </div>
+
+            <ol class="audit-chain-list" id="audit-chain-list" aria-label="Eventos encadeados por SHA-256"></ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: DOSSIÊ 2m & ESCALA (PÓS-NICFI)                            -->
+    <!-- ================================================================ -->
+    <section
+      id="panel-dossier"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-dossier"
+      hidden
+    >
+      <div class="card dossier-actions-card">
+        <div class="dossier-actions-copy">
+          <h2 class="card-title" id="dossier-heading">Dossiê Visual 2m &amp; DeltaPack v1</h2>
+          <p class="card-sub" id="dossier-subheading">
+            Artefato autocontido HTML/PDF (imagens base64 reais) + GeoPackage versionado pronto para QGIS.
+          </p>
+        </div>
+        <div class="dossier-cta-group">
+          <a id="link-open-dossier" class="btn btn-primary" href="#" target="_blank" rel="noopener">
+            Abrir Dossiê 2m (Nova Aba)
+          </a>
+          <button type="button" id="btn-print-dossier" class="btn btn-secondary">
+            Imprimir / PDF
+          </button>
+          <a id="link-download-gpkg" class="btn btn-secondary" href="#" download>
+            Baixar GeoPackage v1 (.gpkg)
+          </a>
+        </div>
+      </div>
+
+      <!-- Post-NICFI 4-Tier Cascade Architecture -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Cascata Multissensor Pós-NICFI</h2>
+            <p class="card-sub" id="post-nicfi-caption"></p>
+          </div>
+          <span class="chip chip-forest mono">Zero GEE · Zero Pixels Sintéticos</span>
+        </div>
+        <div class="cascade-grid" id="cascade-grid"></div>
+      </div>
+
+      <!-- Embedded Live Dossier Preview -->
+      <div class="card dossier-preview-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Prévia Integrada do Dossiê Visual 2m</h2>
+            <p class="card-sub mono" id="dossier-sha-label"></p>
+          </div>
+          <span class="chip chip-neutral mono" id="gpkg-meta-label"></span>
+        </div>
+        <div class="iframe-shell">
+          <iframe
+            id="dossier-iframe"
+            class="dossier-iframe"
+            title="Prévia do Dossiê Visual 2m HTML"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: BYO-KEY & DPG GLOBAL                                      -->
+    <!-- ================================================================ -->
+    <section
+      id="panel-byo"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-byo"
+      hidden
+    >
+      <div class="byo-top-grid">
+        <!-- Interactive Cutoff Date & Jurisdiction Configurator -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Data de Corte Regulatória &amp; Portabilidade UN DPGA</h2>
+              <p class="card-sub">
+                Parâmetro único para adaptar o motor OpenDelta-VHR a diferentes marcos florestais sem reescrever código.
+              </p>
+            </div>
+            <span class="chip chip-forest mono">Parametrizável</span>
+          </div>
+
+          <div class="cutoff-presets" id="cutoff-presets" role="group" aria-label="Predefinições de data de corte"></div>
+
+          <div class="form-row-2 byo-controls">
+            <label class="field">
+              <span class="field-label">Data de corte (<code>cutoff_date</code> ISO)</span>
+              <input type="date" id="input-cutoff-date" class="text-input mono" value="2019-07-31" />
+            </label>
+            <label class="field">
+              <span class="field-label">Jurisdição (<code>jurisdiction_code</code>)</span>
+              <select id="select-jurisdiction" class="select-input mono">
+                <option value="BR-SICAR">BR-SICAR · Brasil (CMN 5.303 / Código Florestal)</option>
+                <option value="EU-EUDR">EU-EUDR · União Europeia (Reg. 2025/2650)</option>
+                <option value="CO-RURAL">CO-RURAL · Colômbia</option>
+                <option value="ID-KPH">ID-KPH · Indonésia</option>
+                <option value="CD-RDC">CD-RDC · República Democrática do Congo</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="mono">GET /api/v1/config/byo-key</span>
+              <span class="mono" id="byo-active-query">?cutoff_date=2019-07-31&amp;jurisdiction_code=BR-SICAR</span>
+            </div>
+            <pre class="code-block mono" id="runtime-config-json"></pre>
+          </div>
+        </div>
+
+        <!-- DPG Compliance Proof & Blocked Sources -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Prova de Conformidade GPL-3.0 &amp; UN DPGA</h2>
+              <p class="card-sub">Guardrails aplicados em tempo de execução por <code>OpenDeltaConfig.assert_source_allowed()</code>.</p>
+            </div>
+            <span class="chip chip-forest mono">Bem Público Digital</span>
+          </div>
+
+          <div class="dpg-checklist" id="dpg-checklist"></div>
+
+          <h3 class="sub-heading">Fontes Explicitamente Bloqueadas no Núcleo Aberto</h3>
+          <div class="table-wrap">
+            <table class="data-table" aria-label="Fontes proibidas pela política DPG">
+              <thead>
+                <tr>
+                  <th>Fonte Bloqueada</th>
+                  <th>Motivo Científico / Licenciamento</th>
+                </tr>
+              </thead>
+              <tbody id="forbidden-sources-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open BYO-Key Provider Contract Viewer -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Contrato Aberto BYO-Key (STAC / COG / TMS)</h2>
+            <p class="card-sub">
+              Conectores plugáveis pós-NICFI para chaves institucionais — credenciais lidas exclusivamente de variáveis de ambiente.
+            </p>
+          </div>
+          <span class="chip chip-neutral mono">Zero Lock-in</span>
+        </div>
+
+        <div class="provider-tabs" id="provider-tabs" role="group" aria-label="Modelos de provedores BYO-Key"></div>
+
+        <div class="byo-contract-grid">
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="mono">Template do Provedor Selecionado</span>
+              <span class="mono" id="provider-protocol-badge">STAC</span>
+            </div>
+            <pre class="code-block mono" id="provider-template-json"></pre>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="mono">JSON Schema · BYOKeyProviderConfig</span>
+              <span class="mono">Pydantic v2</span>
+            </div>
+            <pre class="code-block mono" id="provider-schema-json"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>OpenDelta-VHR</strong> · Licença <code>GPL-3.0-or-later</code> · InovaCAR Desafio 2</span>
+      <span>100% pixels reais de satélite (Sentinel-2 L2A · CBERS-4A WPM L4 2m · Sentinel-1 RTC SAR) · Zero OCR jurídico</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
