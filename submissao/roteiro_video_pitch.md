@@ -2,14 +2,14 @@
 
 - **Evento:** InovaCAR · Ciclo 1 · Fase 1 · **Desafio 2** (*Agilizando a atualização das bases de referência geoespaciais do CAR* · 2ª inscrição independente Cláusula 4.4)
 - **Marca única:** **OpenDelta-VHR** (`GPL-3.0-or-later`)
-- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz · Narração natural em PT-BR + legendas técnicas sincronizadas *(exportar stems sem voz `pitch_no_voice.mp4` + `pitch_bgm.wav` — Cláusula 13.1)*
-- **Duração alvo:** **`~2m30s–2m38s` (`150s–158s` · `403` palavras faladas)** — **> 22 segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital Enap nº 299/2026
+- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz · Narração natural em PT-BR + legendas técnicas sincronizadas *(stems exportados em `video/stems/`: `OpenDelta-VHR_Pitch_no_voice.mp4` + `OpenDelta-VHR_Pitch_voice_only.wav` — Cláusula 13.1)*
+- **Duração final medida:** **`2m41,7s` (`161,7s` · `403` palavras faladas)** — **`18,3` segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital Enap nº 299/2026
 - **Complementaridade 100% (0% repetição com o Vídeo 2):** composto exclusivamente por **6 cenas editoriais/SVG + recortes reais de satélite (`PNGs` de `pilot_outputs/`)** dos 2 pilotos em São Desidério/BA e Moju/PA, com **0 segundos de captura da interface do Web Workbench `:8502`** (reservada integralmente ao Vídeo 2 — [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md)).
 - **Blindagem contra os 3 Juízes:** 0 menções a NICFI ativo (encerrou jan/2025, licitação cancelada set/2025); 0 `SEN2SR` / pixels sintéticos em PEC-PCD; 0 GEE / AlphaEarth / `FABDEM` / `OmniCloudMask V1`; 0 decisão jurídica por OCR; 100% métricas reais de [`pilot_metrics.json`](../pilot_outputs/pilot_metrics.json); honestidade total sobre `Classe B (1:10.000)` / `Classe A (1:25.000)`, lançamento `CBERS-4A` em `20/12/2019` e revisita de `31 dias`.
 
 ---
 
-## Mapa de Cenas e Cronometragem Alvo (`150s` = `2m30s`)
+## Mapa de Cenas e Cronometragem Final (`161,7s` = `2m41,7s`)
 
 | Cena ID | Janela | Duração | Tipo Visual (0% Tela do Workbench) | Objetivo Estratégico |
 |---|---|---:|---|---|
@@ -18,8 +18,8 @@
 | `V1_03_resultados_ba_pa` | `0:51–1:21` | `30s` | **Split Editorial com Imagens Reais de Satélite (`pilot_outputs/*.png`)** | **São Desidério/BA:** `153,27 ha` (**`97,7%`** aderência PRODES), **RMSE `2,99 m`** + **Moju/PA:** correção **`+9,24 m`** → **RMSE `2,17 m`** + **`Sentinel-1 SAR`** sob nuvem · ambos **`Classe B 1:10.000` / `Classe A 1:25.000`** e **ISO 19157 `100/100`** |
 | `V1_04_cirurgia_v0_hitl` | `1:21–1:46` | `25s` | **Slide B SVG Full-Screen (`v0 Imutável + PyQGIS HITL + DPG`)** | Base 2008 congelada como **`v0` SHA-256** (zero retrabalho estadual) + cirurgia `(v0 \ delta) ∪ delta` + **Plugin PyQGIS HITL** (cadeia SHA-256, **zero decisão jurídica por OCR**) + `cutoff_date` configurável (**UN DPGA**) |
 | `V1_05_land_expand_tco` | `1:46–2:15` | `29s` | **Slide C Editorial (`D-21 CMN 5.303 · Land-and-Expand + TCO OEMA`)** | Demoday `10/06/2027` → **D-20 EUDR (`30/06`)** + **D-21 CMN 5.303 (`01/07`)**: bloqueadores acendem luz vermelha → **`R$ 299` PIX** (Dossiê Visual 2 m pronto para ART) → **`R$ 1.290/mês`** *"Escudo Carteira 01/07"* (breakeven `24` escritórios) + **TCO OEMA `R$ 66,8 mil`** (`> 85%` economia) |
-| `V1_06_cta_ponte_prototipo` | `2:15–2:30` | `15s` | Motion Editorial Escuro (`#0D1B16`) | `GPL-3.0-or-later` (Cláusula 13.2-proof) · 16 testes · Plano 90 Dias (1 ACT OEMA + tração D-21 + UN DPGA) · **ponte direta para o Vídeo do Protótipo** |
-| **TOTAL** | **`0:00–2:30`** | **`150s`** | **0% repetição c/ Vídeo 2** | **30 s de folga abaixo do teto de `3:00` (`180s`)** |
+| `V1_06_cta_ponte_prototipo` | `2:15–2:41,7` | `26,7s` | Motion Editorial Escuro (`#0D1B16`) | `GPL-3.0-or-later` (Cláusula 13.2-proof) · 21 testes · Plano 90 Dias (1 ACT OEMA + tração D-21 + UN DPGA) · **ponte direta para o Vídeo do Protótipo** |
+| **TOTAL** | **`0:00–2:41,7`** | **`161,7s`** | **0% repetição c/ Vídeo 2** | **`18,3 s` de folga abaixo do teto de `3:00` (`180s`)** |
 
 ---
 
@@ -81,16 +81,16 @@
 ---
 
 ### `V1_06_cta_ponte_prototipo` (`2:15–2:30` · `15s`)
-- **Direção visual (Motion Editorial `#0D1B16`):** Cards finais: **`16 Testes Automatizados` · `2 Pilotos Reais (BA & PA)` · `GPL-3.0-or-later · UN DPGA`** + **Plano 90 Dias Fase 2** (`1 ACT OEMA no QGIS · tração PIX/MRR pré-01/07 · 3º piloto internacional EUDR`). Ponte visual destacada: **`▶ Assista agora ao Vídeo do Protótipo: Web Workbench 2 m, SAR sob nuvem e Fila HITL ao vivo!`**.
+- **Direção visual (Motion Editorial `#0D1B16`):** Cards finais: **`21 Testes Automatizados` · `2 Pilotos Reais (BA & PA)` · `GPL-3.0-or-later · UN DPGA`** + **Plano 90 Dias Fase 2** (`1 ACT OEMA no QGIS · tração PIX/MRR pré-01/07 · 3º piloto internacional EUDR`). Ponte visual destacada: **`▶ Assista agora ao Vídeo do Protótipo: Web Workbench 2 m, SAR sob nuvem e Fila HITL ao vivo!`**.
 - **`spoken_text`:**
-  > OpenDelta V-H-R: código aberto pós-NICFI, dezesseis testes e rigor cartográfico sem alucinação. Na Fase Dois, implantaremos numa OEMA e validaremos a tração pré-primeiro de julho. No vídeo do Protótipo, veja o Workbench dois metros, o radar e a fila H-I-T-L ao vivo.
+  > OpenDelta V-H-R: código aberto pós-NICFI, vinte e um testes e rigor cartográfico sem alucinação. Na Fase Dois, implantaremos numa OEMA e validaremos a tração pré-primeiro de julho. No vídeo do Protótipo, veja o Workbench dois metros, o radar e a fila H-I-T-L ao vivo.
 - **`caption_text`:**
-  > OpenDelta-VHR · GPL-3.0-or-later · 16 testes · Pós-NICFI soberano · Fase 2: ACT OEMA + tração D-21 + UN DPGA. No Vídeo do Protótipo, veja o Web Workbench 2 m, Sentinel-1 SAR e Fila HITL rodando ao vivo!
+  > OpenDelta-VHR · GPL-3.0-or-later · 21 testes · Pós-NICFI soberano · Fase 2: ACT OEMA + tração D-21 + UN DPGA. No Vídeo do Protótipo, veja o Web Workbench 2 m, Sentinel-1 SAR e Fila HITL rodando ao vivo!
 
 ---
 
 ## Diretrizes Técnicas de Renderização (Onda 2C)
 - **Resolução e codec:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz · `< 48 MB`.
-- **Orçamento de fala calibrado:** `403` palavras → **`~150s–158s` (`2m30s–2m38s` @ 153–160 wpm)**, deixando **> 22 s de margem** abaixo do limite oficial de `3:00` (`< 165s`).
-- **Stems Cláusula 13.1:** exportar `pitch_no_voice.mp4` e `pitch_bgm.wav` para eventual substituição por voz humana do proponente.
+- **Orçamento de fala calibrado e duração final medida:** `403` palavras → **`161,7s` (`2m41,7s`)**, deixando **`18,3 s` de margem** abaixo do limite oficial de `3:00` (`< 165s`).
+- **Stems Cláusula 13.1 (`video/stems/`):** `OpenDelta-VHR_Pitch_no_voice.mp4` e `OpenDelta-VHR_Pitch_voice_only.wav` para eventual substituição por voz humana do proponente.
 - **Auditoria editorial obrigatória antes do upload:** 0 menções a NICFI ativo; 0 `SEN2SR` em PEC-PCD; 0 decisão jurídica por OCR; 0 segundos de captura da UI do Web Workbench (100% desduplicado do Vídeo 2).

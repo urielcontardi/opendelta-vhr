@@ -156,7 +156,7 @@ class OpenDeltaConfig(BaseModel):
 class RegulatoryContext:
     """Factual regulatory metadata attached to dossiers (neutral Do No Harm)."""
 
-    cmn_5193_mcr_2_9: str = "Resolução CMN nº 5.193/2024 (MCR 2-9 — revogou CMN 5.081/2023)"
+    cmn_5193_mcr_2_9: str = "Resolução CMN nº 5.193/2024 (MCR 2-9 — substituiu a norma revogada de 2023)"
     cmn_5267_gt_300ha: str = "Resolução CMN nº 5.267/2025 (monitoramento remoto > 300 ha desde 01/03/2026)"
     cmn_5303_prodes: str = (
         "Resolução CMN nº 5.303/2026 (trava PRODES pós-31/07/2019: >15 MF em 04/01/2027; "

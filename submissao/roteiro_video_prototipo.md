@@ -2,14 +2,14 @@
 
 - **Evento:** InovaCAR · Ciclo 1 · Fase 1 · **Desafio 2** (*Agilizando a atualização das bases de referência geoespaciais do CAR* · 2ª inscrição independente Cláusula 4.4)
 - **Marca única:** **OpenDelta-VHR** (`GPL-3.0-or-later`) · **Aplicação ao vivo:** **Web Workbench `:8502`** + **DeltaPack / Plugin PyQGIS HITL (`opendelta_hitl`)**
-- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz · Narração natural em PT-BR + legendas técnicas sincronizadas *(exportar stems sem voz `prototipo_no_voice.mp4` + `prototipo_bgm.wav` — Cláusula 13.1)*
-- **Duração alvo:** **`2m25s` (`145s` · ~339 palavras faladas)** — **35 segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital Enap nº 299/2026
-- **Princípio de direção:** **`~92,4%` de tela cheia ao vivo do software funcionando de ponta a ponta** (`134s` de captura real do **Web Workbench `:8502`** e artefatos reais de `pilot_outputs/` + apenas `11s` de cartelas curtas de abertura/encerramento). Cursor suave visível, sliders interativos arrastados com fluidez e **0% de repetição** com os slides editoriais do Vídeo 1 ([`roteiro_video_pitch.md`](roteiro_video_pitch.md)).
+- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz · Narração natural em PT-BR + legendas técnicas sincronizadas *(stems exportados em `video/stems/`: `OpenDelta-VHR_Prototipo_no_voice.mp4` + `OpenDelta-VHR_Prototipo_voice_only.wav` — Cláusula 13.1)*
+- **Duração final medida:** **`2m39,1s` (`159,1s` · ~339 palavras faladas)** — **`20,9` segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital Enap nº 299/2026
+- **Princípio de direção:** **`91,3%` de tela cheia ao vivo do software funcionando de ponta a ponta** (`145,2s` de captura real do **Web Workbench `:8502`** e artefatos reais de `pilot_outputs/` + apenas `13,9s` de cartelas curtas de abertura/encerramento). Cursor suave visível, sliders interativos arrastados com fluidez e **0% de repetição** com os slides editoriais do Vídeo 1 ([`roteiro_video_pitch.md`](roteiro_video_pitch.md)).
 - **Blindagem contra os 3 Juízes:** 0 menções a NICFI ativo; 0 `SEN2SR` / pixels sintéticos; 0 decisão jurídica automatizada por OCR; 100% números e hashes reais de [`pilot_metrics.json`](../pilot_outputs/pilot_metrics.json).
 
 ---
 
-## Mapa de Cenas e Cronometragem Alvo (`145s` = `2m25s`)
+## Mapa de Cenas e Cronometragem Final (`159,1s` = `2m39,1s`)
 
 | Cena ID | Janela | Duração | Captura / Tela Cheia ao Vivo (`:8502`) | Funcionalidades Demonstradas |
 |---|---|---:|---|---|
@@ -19,8 +19,8 @@
 | `V2_04_fila_hitl_sha256` | `1:04–1:32` | `28s` | **Aba Fila HITL** (ao vivo) | Analista seleciona polígono delta `v1`, anexa número de protocolo estadual, clica em **`PROTOCOLO_ESTADUAL_ANEXADO` / `APROVADO_HITL`** e gera ao vivo nova entrada encadeada **SHA-256** em `hitl_audit_log.jsonl` (**zero decisão jurídica por OCR**) |
 | `V2_05_dossie_e_deltapack` | `1:32–1:57` | `25s` | **Dossiê Visual 2 m HTML/PDF + Inspetor DeltaPack `.gpkg`** (ao vivo) | Abertura do **Dossiê Visual 2 m** autocontido (recortes lado a lado + hash SHA-256 pronto para ART) + inspeção do **GeoPackage `v1`** (`base_ref_v0_immutable` SHA-256 intacta, `delta_polygons_v1`, `base_ref_v1_candidate` para PyQGIS) |
 | `V2_06_byokey_e_dpg_global` | `1:57–2:19` | `22s` | **Aba BYO-Key & DPG Global** (ao vivo) | Configuração do conector **`BYO-Key` (STAC / COG / TMS)** via variável de ambiente + troca ao vivo de **`cutoff_date`** (`2019-07-31` CMN 5.303 → `2020-12-31` EUDR → customizado) + guard `FORBIDDEN_SOURCES` |
-| `V2_07_encerramento` | `2:19–2:25` | `6s` | Cartela curta (`#0D1B16`) | `OpenDelta-VHR` · `GPL-3.0-or-later` · `16 testes` · `UN DPGA` · `InovaCAR · Desafio 2` |
-| **TOTAL** | **`0:00–2:25`** | **`145s`** | — | **`134s` de tela real (`92,4%` ao vivo) + `11s` de cartelas (`35s` abaixo do teto `3:00`)** |
+| `V2_07_encerramento` | `2:31,1–2:39,1` | `8s` | Cartela curta (`#0D1B16`) | `OpenDelta-VHR` · `GPL-3.0-or-later` · `21 testes` · `UN DPGA` · `InovaCAR · Desafio 2` |
+| **TOTAL** | **`0:00–2:39,1`** | **`159,1s`** | — | **`91,3%` de tela real ao vivo (`20,9 s` abaixo do teto `3:00`)** |
 
 ---
 
@@ -94,17 +94,17 @@
 ---
 
 ### `V2_07_encerramento` (`2:19–2:25` · `6s`)
-- **Direção visual:** Cartela limpa de 6 segundos: **OpenDelta-VHR · `GPL-3.0-or-later` · Pós-NICFI Soberano · `16 Testes` · `UN DPGA` · InovaCAR · Desafio 2**.
+- **Direção visual:** Cartela limpa de encerramento: **OpenDelta-VHR · `GPL-3.0-or-later` · Pós-NICFI Soberano · `21 Testes` · `UN DPGA` · InovaCAR · Desafio 2**.
 - **`spoken_text`:**
   > OpenDelta V-H-R: código aberto Gê Pê Éle três, pronto para a atualização cartográfica do CAR.
 - **`caption_text`:**
-  > OpenDelta-VHR · GPL-3.0-or-later · Pós-NICFI Soberano · 16 testes · UN DPGA · InovaCAR · Desafio 2.
+  > OpenDelta-VHR · GPL-3.0-or-later · Pós-NICFI Soberano · 21 testes · UN DPGA · InovaCAR · Desafio 2.
 
 ---
 
 ## Checklist Técnico de Gravação (Onda 2C)
 1. **Servidor ao vivo do Web Workbench (`:8502`):** subir o servidor local apontando para `pilot_outputs/` real (`pilot_metrics.json`, PNGs reais de BA/PA, GeoPackages `v1`, Dossiês HTML e log `hitl_audit_log.jsonl` limpo para gravação reprodutível).
 2. **Qualidade visual:** Playwright em `1920×1080`, `device_scale_factor=1`, 30 fps, cursor suave com ripple visível, arraste lento e linear nos sliders 2 m (`BA`) e `CBERS-4A × Sentinel-1 SAR` (`PA`), pausa de `0,8 s` antes de clicar em `Registrar Decisão Auditada` para o avaliador acompanhar a criação do hash SHA-256.
-3. **Orçamento de fala calibrado:** ~339 palavras → **`~145s` (`2m25s`)** (incluindo pausas visuais nos sliders), com **`92,4%` de tela cheia ao vivo** e **35 s de folga** abaixo do limite oficial de `3:00`.
-4. **Stems Cláusula 13.1:** exportar `prototipo_no_voice.mp4` e `prototipo_bgm.wav` para opção de narração humana do proponente.
+3. **Orçamento de fala calibrado e duração final medida:** ~339 palavras → **`159,1s` (`2m39,1s`)** (incluindo pausas visuais nos sliders), com **`91,3%` de tela cheia ao vivo** e **`20,9 s` de folga** abaixo do limite oficial de `3:00`.
+4. **Stems Cláusula 13.1 (`video/stems/`):** `OpenDelta-VHR_Prototipo_no_voice.mp4` e `OpenDelta-VHR_Prototipo_voice_only.wav` para opção de narração humana do proponente.
 5. **Higiene editorial e científica:** 0 menções a NICFI ativo; 0 `SEN2SR` em PEC-PCD; 0 decisão jurídica por OCR; 0% repetição de cenas do Vídeo 1.

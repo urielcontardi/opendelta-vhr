@@ -5,8 +5,8 @@
 - **Nome da solução:** **OpenDelta-VHR** — Motor Aberto, Soberano Pós-NICFI e Auditável de Atualização Incremental (`v0 → v1`) em 2 Metros (`CBERS-4A WPM L4` + `Sentinel-2 L2A` + `Sentinel-1 RTC SAR` + `BYO-Key` + `PyQGIS HITL`) para Bases de Referência Geoespaciais do CAR
 - **Escopo e independência (Cláusula 4.4):** proposta **100% independente** em desafio, arquitetura, motor, repositório e entregáveis frente à inscrição do Desafio 3 (`CAR-ZeroLoad`). Enquanto o Desafio 3 trata da distribuição vetorial/tabular do cadastro público, o **OpenDelta-VHR (Desafio 2)** resolve exclusivamente a **atualização raster/cartográfica incremental das bases de referência geoespaciais** no cenário pós-NICFI.
 - **Vídeos obrigatórios (upload no formulário autenticado Enap · ambos `< 165s`, `1920×1080` 30 fps H.264/AAC estéreo · 0% repetição):**
-  - **Vídeo 1 — Pitch Executivo:** roteiro cronometrado em [`roteiro_video_pitch.md`](roteiro_video_pitch.md) (`~2m30s` · `150s` · 6 cenas 100% editoriais/SVG + recortes reais de satélite dos 2 pilotos em BA e PA).
-  - **Vídeo 2 — Demonstração do Protótipo:** roteiro cronometrado em [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md) (`~2m25s` · `145s` · `~92%` tela cheia ao vivo no **Web Workbench `:8502`** + DeltaPack/PyQGIS HITL + Dossiê Visual 2 m).
+  - **Vídeo 1 — Pitch Executivo:** roteiro cronometrado em [`roteiro_video_pitch.md`](roteiro_video_pitch.md) (`2m41,7s` · `161,7s` · 6 cenas 100% editoriais/SVG + recortes reais de satélite dos 2 pilotos em BA e PA).
+  - **Vídeo 2 — Demonstração do Protótipo:** roteiro cronometrado em [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md) (`2m39,1s` · `159,1s` · `91,3%` tela cheia ao vivo no **Web Workbench `:8502`** + DeltaPack/PyQGIS HITL + Dossiê Visual 2 m).
 - **Licença do código próprio:** **`GPL-3.0-or-later`** ([`LICENSE`](../LICENSE) — 100% compatível com o ecossistema `Rural-Environmental-Registry`, com `geo-dataset-readiness`, com o Termo de Cessão de Uso §12.5 e com os **9 indicadores do padrão UN DPGA**).
 
 > `[PREENCHER PELO PROPONENTE: Nome completo / Razão social, CPF ou CNPJ, E-mail, Telefone, UF/Município e confirmação formal de elegibilidade conforme Cláusula 4 do Edital Enap nº 299/2026]`
@@ -53,7 +53,7 @@ O Desafio 2 do InovaCAR pergunta: *como utilizar geotecnologias avançadas para 
 
 ## Critério 2 — Capacidade de Desenvolvimento (Peso 2)
 
-A capacidade técnica é comprovada por **código aberto executável, 16 testes automatizados e um piloto real ponta a ponta executado ao vivo sobre 2 imóveis CAR em biomas contrastantes**, consumindo janelas COG reais dos catálogos STAC abertos do **INPE BDC** e da **Element84** (métricas integrais e hashes em [`pilot_outputs/pilot_metrics.json`](../pilot_outputs/pilot_metrics.json)):
+A capacidade técnica é comprovada por **código aberto executável, 21 testes automatizados (`16` core em `tests/test_opendelta_core.py` + `5` API/Web Workbench em `tests/test_api_web.py`) e um piloto real ponta a ponta executado ao vivo sobre 2 imóveis CAR em biomas contrastantes**, consumindo janelas COG reais dos catálogos STAC abertos do **INPE BDC** e da **Element84** (métricas integrais e hashes em [`pilot_outputs/pilot_metrics.json`](../pilot_outputs/pilot_metrics.json)):
 
 | Métrica Real Medida (`pilot_metrics.json`) | Piloto 1 — **Cerrado (São Desidério / BA)** | Piloto 2 — **Amazônia Legal (Moju / PA)** |
 |---|---|---|
@@ -78,7 +78,7 @@ A capacidade técnica é comprovada por **código aberto executável, 16 testes 
   - `iso19157.py` (auditoria automatizada **ISO 19157:2013 + ET-CQDG**, alinhada ao modelo conceitual de `Rural-Environmental-Registry/geo-dataset-readiness`);
   - `dossier.py` (gerador de **Dossiê Visual 2 m** HTML/PDF autocontido com PNGs embutidos em base64 + selo SHA-256);
   - `qgis_plugin/opendelta_hitl/` (**Plugin PyQGIS HITL** nativo para QGIS 3.28+ com carga automática do DeltaPack + GeoTIFF 2 m corregistrado e cadeia criptográfica `hitl_audit_log.jsonl`) + **Web Workbench interativo (`:8502`)** para inspeção visual em slider 2 m, fila HITL e configuração `BYO-Key`/DPG.
-- **Verificação automatizada (`tests/test_opendelta_core.py`):** **16 testes automatizados** cobrindo bloqueio de fontes proibidas, resolução de credenciais `BYO-Key`, rejeição de cenas CBERS-4A não-L4 (5 casos parametrizados), limite temporal pré-lançamento (`20/12/2019`), recuperação de deslocamento sub-pixel, proteção contra nuvem persistente (`pendente_janela_optica_vhr`), imutabilidade de `v0`, auditoria ISO 19157, neutralidade *Do No Harm* / anti-OCR no dossiê, integridade da cadeia SHA-256 do log HITL e validação integral dos artefatos reais gerados em `pilot_outputs/`.
+- **Verificação automatizada (`tests/test_opendelta_core.py` + `tests/test_api_web.py`):** **21 testes automatizados** (`16` core em `tests/test_opendelta_core.py` + `5` API/Web Workbench em `tests/test_api_web.py`) cobrindo bloqueio de fontes proibidas, resolução de credenciais `BYO-Key`, rejeição de cenas CBERS-4A não-L4 (5 casos parametrizados), limite temporal pré-lançamento (`20/12/2019`), recuperação de deslocamento sub-pixel, proteção contra nuvem persistente (`pendente_janela_optica_vhr`), imutabilidade de `v0`, auditoria ISO 19157, neutralidade *Do No Harm* / anti-OCR no dossiê, integridade da cadeia SHA-256 do log HITL, rotas FastAPI/Web Workbench `:8502` e validação integral dos artefatos reais gerados em `pilot_outputs/`.
 
 ### Identificação da Equipe e Disponibilidade (Preenchimento Obrigatório pelo Proponente)
 
