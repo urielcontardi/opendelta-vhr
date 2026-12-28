@@ -46,7 +46,7 @@ Executado ao vivo via `scripts/run_pilot_2m.py` sobre **2 imóveis CAR reais** c
 | **Triagem Sentinel-2 Recente** | `S2B_23LMF_20260930_0_L2A` (`2026-09-30`, `0,0%` nuvem) | `S2C_22MGC_20261031_0_L2A` (`2026-10-31`, `2,59%` nuvem) |
 | **VHR Real `CBERS-4A WPM L4 (2 m)`** | `CBERS4A_WPM_PCA_RGB321_20260903_204_129` (`L4-PCA-FUSED`) + `CBERS_4A_WPM_20261009_203_129_L4` | `CBERS4A_WPM_PCA_RGB321_20261031_211_116` (`L4-PCA-FUSED`) + `CBERS_4A_WPM_20261031_211_116_L4` |
 | **Fallback `Sentinel-1 RTC SAR`** | Não necessário (céu limpo) | `S1D_IW_RTCH_1SDV_20260729_003886_007049_3923` (`VV=-7,42 dB`, `VH=-13,51 dB`) |
-| **Corregistro Sub-Pixel (ΔX / ΔY)** | `-0,06 m` / `-1,41 m` (`9/9` tie-points · conf. `1,00`) | `+0,12 m` / `+9,24 m` (`9/9` tie-points · conf. `1,00`) |
+| **Corregistro Sub-Pixel (ΔX / ΔY)** | `-0,06 m` / `-1,41 m` (`8/9` tie-points · conf. `1,00`) | `+0,12 m` / `+9,24 m` (`9/9` tie-points · conf. `1,00`) |
 | **RMSE Radial / CE90 / PEC-PCD Real** | **`2,99 m` / `4,53 m` · `Classe B (1:10.000)` · `Classe A (1:25.000)`** | **`2,17 m` / `3,29 m` · `Classe B (1:10.000)` · `Classe A (1:25.000)`** |
 | **Delta Espectral `v1` Detectado** | **`153,27 ha`** (`4` pol. — 97,7% aderência ao PRODES) | **`279,53 ha`** (`3` pol. — captura abertura total pós-2019) |
 | **ISO 19157:2013 & Selo** | **`100,0/100` · `APROVADO_PARA_FILA_HITL`** (`0` inválidas, `0` overlaps) | **`100,0/100` · `APROVADO_COM_RESSALVA_NUVEM_SAR`** (`0` inválidas, `0` overlaps) |
@@ -62,8 +62,11 @@ Executado ao vivo via `scripts/run_pilot_2m.py` sobre **2 imóveis CAR reais** c
 # Instalar dependências (Python 3.11+ / uv)
 uv sync --extra dev
 
-# Executar suíte completa de testes (unitários + integridade do piloto real)
+# Executar suíte completa de testes (21 testes: 16 núcleo + 5 API/Web Workbench)
 uv run pytest -q
+
+# Subir o Web Workbench interativo (porta isolada :8502)
+uv run uvicorn opendelta_vhr.api.main:app --host 127.0.0.1 --port 8502
 
 # Consultar cascata STAC ao vivo para qualquer bbox WGS84
 uv run opendelta-vhr probe-stac --bbox -45.2846 -12.9526 -45.2397 -12.9319 --cutoff-date 2019-07-31
@@ -85,7 +88,17 @@ No QGIS, ative **OpenDelta-VHR HITL Reviewer**, carregue qualquer `deltapack_*_v
 
 ---
 
-## 5. Estrutura do Repositório
+## 5. Web Workbench `:8502`, Vídeos Finais 1080p e Higiene de Submissão
+
+- **Web Workbench (`http://127.0.0.1:8502/`):** interface editorial **Cartographic Monochrome** (skill `frontend-design`) com 4 módulos: **Comparador 2 m** (slider interativo S2/CBERS-4A/SAR + vetores SVG), **Fila HITL** (cadeia SHA-256 append-only ao vivo, zero OCR), **Dossiê 2 m & Escala** (HTML/PDF + `.gpkg`) e **BYO-Key & DPG Global** (`cutoff_date` configurável + fontes bloqueadas). Validado via Playwright em desktop (`1440×900` / `1920×1080`) e mobile (`390×844`).
+- **Vídeos Oficiais 1080p (`1920×1080`, 30 fps, H.264/AAC 48 kHz estéreo, 0% repetição, ignorados no Git `> 5 MB`):**
+  - **Pitch Executivo:** `submissao/OpenDelta-VHR_Pitch_Final_3min.mp4` — `161,69 s` (`2m41,7s`), `14,88 MiB`, SHA-256 `542a84f6cc31903a4212d243f5bd9b9a3bd50905f8ab7ebf2c8a3c4736380608`.
+  - **Protótipo ao Vivo:** `submissao/OpenDelta-VHR_Prototipo_Final_3min.mp4` — `159,08 s` (`2m39,1s`, `91,3%` tela `:8502`), `30,99 MiB`, SHA-256 `fad219fbd1cfbeed9f3184b9cf8052b5a32aae60746386e2a4835788a7f92afc`.
+  - **Stems Cláusula 13.1:** `video/stems/OpenDelta-VHR_{Pitch,Prototipo}_no_voice.mp4` e `video/stems/OpenDelta-VHR_{Pitch,Prototipo}_voice_only.wav`.
+
+---
+
+## 6. Estrutura do Repositório
 
 ```text
 opendelta-vhr/
@@ -101,10 +114,15 @@ opendelta-vhr/
 │   ├── dossier.py                      # Gerador do Dossiê Visual 2m HTML/PDF autocontido + PNGs com vetores
 │   ├── pipeline.py                     # Orquestrador ponta a ponta
 │   ├── cli.py                          # CLI `opendelta-vhr`
+│   ├── api/main.py                     # FastAPI Web Workbench (:8502)
+│   ├── web/                            # SPA Cartographic Monochrome (index.html, styles.css, app.js)
 │   └── qgis_plugin/opendelta_hitl/     # Plugin PyQGIS HITL com trilha SHA-256 (zero decisão por OCR)
 ├── scripts/
 │   └── run_pilot_2m.py                 # Piloto real Cerrado (BA) × Amazônia Legal (PA)
-├── pilot_outputs/                      # Evidências reais (PNGs 2m/S2/SAR, GeoPackages, ISO 19157 JSON, HTMLs)
+├── pilot_outputs/                      # Evidências leves (< 5 MB: metrics JSON, PNGs, GeoPackages, HTMLs, HITL JSONL)
+├── submissao/                          # Dossiê InovaCAR Desafio 2 (respostas, TCO, ficha, checklist, roteiros)
+├── video/                              # Estúdio Remotion 4 + captura Playwright + geração edge-tts/BGM
 └── tests/
-    └── test_opendelta_core.py          # 16 testes (L4 guard, coreg, v0 imutável, ISO 19157, HITL, piloto real)
+    ├── test_opendelta_core.py          # 16 testes (L4 guard, coreg, v0 imutável, ISO 19157, HITL, piloto real)
+    └── test_api_web.py                 # 5 testes (FastAPI Workbench :8502, mídia, HITL SHA-256, BYO-Key/DPGA)
 ```

@@ -11,5 +11,18 @@ build/
 .DS_Store
 *.tmp
 *.log
-# Keep pilot evidence outputs committed, ignore raw cache downloads
+
+# Keep lightweight pilot evidence (< 5 MB) committed; ignore raw downloads & > 5 MB GeoTIFFs
 data/cache/
+pilot_outputs/**/*.tif
+
+# Video studio binaries, caches, captures, stems, and rendered MP4s (> 5 MB)
+video/.venv/
+video/node_modules/
+video/out/
+video/stems/
+video/public/captures/
+video/public/audio_pitch/
+video/public/audio_prototipo/
+video/public/pilot_images/
+submissao/*.mp4
