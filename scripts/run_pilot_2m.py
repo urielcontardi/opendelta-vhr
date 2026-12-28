@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -29,10 +30,10 @@ from opendelta_vhr.pipeline import run_property_pipeline
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("run_pilot_2m")
 
-SICAR_DATA_DIR = Path(
-    "/home/urielcontardi/.openclaw/workspace/bot-fd611f0a-85dd-42ca-a082-688f0a305ae5/sicar-datahub/data"
-)
 REPO_ROOT = Path(__file__).resolve().parent.parent
+SICAR_DATA_DIR = Path(
+    os.environ.get("OPENDELTA_SICAR_DATA_DIR", str(REPO_ROOT.parent / "sicar-datahub" / "data"))
+)
 OUT_ROOT = REPO_ROOT / "pilot_outputs"
 
 PILOT_TARGETS = [

@@ -2,7 +2,7 @@
 
 - **Evento:** InovaCAR · Ciclo 1 · Fase 1 · **Desafio 2** (*Agilizando a atualização das bases de referência geoespaciais do CAR* · 2ª inscrição independente Cláusula 4.4)
 - **Marca única:** **OpenDelta-VHR** (`GPL-3.0-or-later`)
-- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz · Narração natural em PT-BR + legendas técnicas sincronizadas *(stems exportados em `video/stems/`: `OpenDelta-VHR_Pitch_no_voice.mp4` + `OpenDelta-VHR_Pitch_voice_only.wav` — Cláusula 13.1)*
+- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz · Narração natural em PT-BR + legendas técnicas sincronizadas *(stems exportados em `video/stems/`: `OpenDelta-VHR_Pitch_no_voice.mp4` + `OpenDelta-VHR_Pitch_voice_only.wav` — §6.2 / prontidão opcional para troca por voz humana; ferramentas regulares §§6.2 e 13.1)*
 - **Duração final medida:** **`2m41,7s` (`161,7s` · `403` palavras faladas)** — **`18,3` segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital Enap nº 299/2026
 - **Complementaridade 100% (0% repetição com o Vídeo 2):** composto exclusivamente por **6 cenas editoriais/SVG + recortes reais de satélite (`PNGs` de `pilot_outputs/`)** dos 2 pilotos em São Desidério/BA e Moju/PA, com **0 segundos de captura da interface do Web Workbench `:8502`** (reservada integralmente ao Vídeo 2 — [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md)).
 - **Blindagem contra os 3 Juízes:** 0 menções a NICFI ativo (encerrou jan/2025, licitação cancelada set/2025); 0 `SEN2SR` / pixels sintéticos em PEC-PCD; 0 GEE / AlphaEarth / `FABDEM` / `OmniCloudMask V1`; 0 decisão jurídica por OCR; 100% métricas reais de [`pilot_metrics.json`](../pilot_outputs/pilot_metrics.json); honestidade total sobre `Classe B (1:10.000)` / `Classe A (1:25.000)`, lançamento `CBERS-4A` em `20/12/2019` e revisita de `31 dias`.
@@ -18,7 +18,7 @@
 | `V1_03_resultados_ba_pa` | `0:51–1:21` | `30s` | **Split Editorial com Imagens Reais de Satélite (`pilot_outputs/*.png`)** | **São Desidério/BA:** `153,27 ha` (**`97,7%`** aderência PRODES), **RMSE `2,99 m`** + **Moju/PA:** correção **`+9,24 m`** → **RMSE `2,17 m`** + **`Sentinel-1 SAR`** sob nuvem · ambos **`Classe B 1:10.000` / `Classe A 1:25.000`** e **ISO 19157 `100/100`** |
 | `V1_04_cirurgia_v0_hitl` | `1:21–1:46` | `25s` | **Slide B SVG Full-Screen (`v0 Imutável + PyQGIS HITL + DPG`)** | Base 2008 congelada como **`v0` SHA-256** (zero retrabalho estadual) + cirurgia `(v0 \ delta) ∪ delta` + **Plugin PyQGIS HITL** (cadeia SHA-256, **zero decisão jurídica por OCR**) + `cutoff_date` configurável (**UN DPGA**) |
 | `V1_05_land_expand_tco` | `1:46–2:15` | `29s` | **Slide C Editorial (`D-21 CMN 5.303 · Land-and-Expand + TCO OEMA`)** | Demoday `10/06/2027` → **D-20 EUDR (`30/06`)** + **D-21 CMN 5.303 (`01/07`)**: bloqueadores acendem luz vermelha → **`R$ 299` PIX** (Dossiê Visual 2 m pronto para ART) → **`R$ 1.290/mês`** *"Escudo Carteira 01/07"* (breakeven `24` escritórios) + **TCO OEMA `R$ 66,8 mil`** (`> 85%` economia) |
-| `V1_06_cta_ponte_prototipo` | `2:15–2:41,7` | `26,7s` | Motion Editorial Escuro (`#0D1B16`) | `GPL-3.0-or-later` (Cláusula 13.2-proof) · 21 testes · Plano 90 Dias (1 ACT OEMA + tração D-21 + UN DPGA) · **ponte direta para o Vídeo do Protótipo** |
+| `V1_06_cta_ponte_prototipo` | `2:15–2:41,7` | `26,7s` | Motion Editorial Escuro (`#0D1B16`) | `GPL-3.0-or-later` (alinhado à Cláusula 12 §§12.1/12.5 e Briefing Oficial DPG) · 21 testes · Plano 90 Dias (1 ACT OEMA + tração D-21 + UN DPGA) · **ponte direta para o Vídeo do Protótipo** |
 | **TOTAL** | **`0:00–2:41,7`** | **`161,7s`** | **0% repetição c/ Vídeo 2** | **`18,3 s` de folga abaixo do teto de `3:00` (`180s`)** |
 
 ---
@@ -71,12 +71,12 @@
 
 ### `V1_05_land_expand_tco` (`1:46–2:15` · `29s`)
 - **Direção visual (Slide C Editorial — `Modelo Land-and-Expand D-21 + TCO OEMA`):** Dividido em dois painéis claros:
-  - **Esquerda — Setor Público (`GPL-3.0-or-later` · Cláusula 13.2-proof):** núcleo `R$ 0` · **TCO Piloto OEMA `R$ 66,8 mil` Ano 1** (CPU sem GPU · STAC aberto INPE/S2) = **economia `> 85%`** vs. remapeamento estadual de `> 2 anos` e milhões de reais.
+  - **Esquerda — Setor Público (`GPL-3.0-or-later` · Cláusula 12 §§12.1 e 12.5 / Briefing Oficial DPG):** núcleo `R$ 0` · **TCO Piloto OEMA `R$ 66,8 mil` Ano 1** (CPU sem GPU · STAC aberto INPE/S2) = **economia `> 85%`** vs. remapeamento estadual de `> 2 anos` e milhões de reais.
   - **Direita — Motor Privado Imediato (*Counter-Positioning* · Demoday `10/06/2027` → D-20 EUDR `30/06` + D-21 CMN 5.303 `01/07`):** quando bloqueadores acendem luz vermelha em carteiras `> 4–15 MF` e `> 300 ha`, advogados agrários e consultorias PRA compram o **Dossiê Visual 2 m via PIX (`R$ 299`)** (pronto para **ART do engenheiro florestal**) → convertem no **Plano "Escudo Carteira 01/07" (`R$ 1.290/mês` MRR)** · margem op. `58–66%` · **breakeven `24` escritórios**.
 - **`spoken_text`:**
   > O núcleo em Gê Pê Éle três tem TCO piloto estadual de sessenta e seis mil e oitocentos reais — economia acima de oitenta e cinco por cento. Já a receita privada nasce vinte e um dias após o Demoday, com a trava C-M-N cinco mil trezentos e três e a E-U-D-R: quando bloqueadores acendem luz vermelha, consultorias pagam duzentos e noventa e nove reais no PIX pelo Dossiê dois metros pronto para A-R-T e convertem no plano de mil duzentos e noventa reais por mês — equilíbrio com vinte e quatro escritórios.
 - **`caption_text`:**
-  > TCO Piloto OEMA: R$ 66,8 mil Ano 1 (> 85% economia · GPL-3.0-or-later Cláusula 13.2-proof). Motor Privado D-21 CMN 5.303 (01/07/2027) / D-20 EUDR (30/06/2027): Dossiê Visual 2 m PIX (R$ 299, pronto p/ ART) → Plano "Escudo Carteira 01/07" (R$ 1.290/mês · breakeven 24 escritórios).
+  > TCO Piloto OEMA: R$ 66,8 mil Ano 1 (> 85% economia · GPL-3.0-or-later · Cláusula 12 §§12.1/12.5 DPG). Motor Privado D-21 CMN 5.303 (01/07/2027) / D-20 EUDR (30/06/2027): Dossiê Visual 2 m PIX (R$ 299, pronto p/ ART) → Plano "Escudo Carteira 01/07" (R$ 1.290/mês · breakeven 24 escritórios).
 
 ---
 
@@ -92,5 +92,5 @@
 ## Diretrizes Técnicas de Renderização (Onda 2C)
 - **Resolução e codec:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz · `< 48 MB`.
 - **Orçamento de fala calibrado e duração final medida:** `403` palavras → **`161,7s` (`2m41,7s`)**, deixando **`18,3 s` de margem** abaixo do limite oficial de `3:00` (`< 165s`).
-- **Stems Cláusula 13.1 (`video/stems/`):** `OpenDelta-VHR_Pitch_no_voice.mp4` e `OpenDelta-VHR_Pitch_voice_only.wav` para eventual substituição por voz humana do proponente.
+- **Stems (§6.2 / prontidão opcional para troca por voz humana — `video/stems/`):** `OpenDelta-VHR_Pitch_no_voice.mp4` e `OpenDelta-VHR_Pitch_voice_only.wav` para eventual substituição por voz humana do proponente.
 - **Auditoria editorial obrigatória antes do upload:** 0 menções a NICFI ativo; 0 `SEN2SR` em PEC-PCD; 0 decisão jurídica por OCR; 0 segundos de captura da UI do Web Workbench (100% desduplicado do Vídeo 2).

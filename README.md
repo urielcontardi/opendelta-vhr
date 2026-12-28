@@ -1,9 +1,16 @@
 # OpenDelta-VHR
 
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-166534.svg)](LICENSE)
+[![InovaCAR: Desafio 2](https://img.shields.io/badge/InovaCAR_Enap_299%2F2026-Desafio_2-111613.svg)](submissao/respostas_inscricao.md)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-1E40AF.svg)](pyproject.toml)
+[![Tests: 21 passing](https://img.shields.io/badge/pytest-21_passing-166534.svg)](tests/)
+[![UN DPGA Aligned](https://img.shields.io/badge/UN_DPGA-9_Indicadores-0F766E.svg)](submissao/fontes_e_checklist.md)
+
 **Motor aberto, soberano pós-NICFI e auditável para atualização incremental de bases de referência geoespaciais do CAR em 2 metros (`CBERS-4A WPM L4` + `Sentinel-2 L2A` + `Sentinel-1 RTC SAR` + `PyQGIS HITL`).**
 
-- **Programa:** InovaCAR — Edital ENAP nº 299/2026 · **Desafio 2** (*Agilizando a atualização das bases de referência geoespaciais do CAR* — reserva estratégica Cláusula 4.4)
-- **Licença:** [`GPL-3.0-or-later`](LICENSE) *(100% compatível com `Rural-Environmental-Registry` e critérios UN DPGA)*
+- **Programa:** InovaCAR — Edital Enap nº 299/2026 · **Desafio 2** (*Agilizando a atualização das bases de referência geoespaciais do CAR* · 2ª inscrição independente nos termos da **Cláusula 4.4**, 100% separada em desafio, arquitetura, motor, repositório e entregáveis)
+- **Licença & Bem Público Digital:** [`GPL-3.0-or-later`](LICENSE) *(alinhado à **Cláusula 12 · §§12.1 e 12.5**, ao Briefing Oficial, a `Rural-Environmental-Registry/geo-dataset-readiness` e aos 9 indicadores **UN DPGA**)*
+- **Repositório Público Oficial:** [https://github.com/urielcontardi/opendelta-vhr](https://github.com/urielcontardi/opendelta-vhr)
 - **Zero Lock-In & Rigor Científico:** proibido Google Earth Engine / AlphaEarth, proibido `SEN2SR` (pixels sintéticos em evidência PEC-PCD), proibido `FABDEM` (`CC BY-NC-SA`), proibido `OmniCloudMask V1` (`CC BY-NC`) e zero decisão jurídica automatizada por OCR.
 
 ---
@@ -94,7 +101,7 @@ No QGIS, ative **OpenDelta-VHR HITL Reviewer**, carregue qualquer `deltapack_*_v
 - **Vídeos Oficiais 1080p (`1920×1080`, 30 fps, H.264/AAC 48 kHz estéreo, 0% repetição, ignorados no Git `> 5 MB`):**
   - **Pitch Executivo:** `submissao/OpenDelta-VHR_Pitch_Final_3min.mp4` — `161,69 s` (`2m41,7s`), `14,88 MiB`, SHA-256 `542a84f6cc31903a4212d243f5bd9b9a3bd50905f8ab7ebf2c8a3c4736380608`.
   - **Protótipo ao Vivo:** `submissao/OpenDelta-VHR_Prototipo_Final_3min.mp4` — `159,08 s` (`2m39,1s`, `91,3%` tela `:8502`), `30,99 MiB`, SHA-256 `fad219fbd1cfbeed9f3184b9cf8052b5a32aae60746386e2a4835788a7f92afc`.
-  - **Stems Cláusula 13.1:** `video/stems/OpenDelta-VHR_{Pitch,Prototipo}_no_voice.mp4` e `video/stems/OpenDelta-VHR_{Pitch,Prototipo}_voice_only.wav`.
+  - **Stems (§6.2 / prontidão opcional para troca por voz humana):** `video/stems/OpenDelta-VHR_{Pitch,Prototipo}_no_voice.mp4` e `video/stems/OpenDelta-VHR_{Pitch,Prototipo}_voice_only.wav`.
 
 ---
 

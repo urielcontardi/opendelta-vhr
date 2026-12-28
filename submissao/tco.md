@@ -1,7 +1,7 @@
 # TCO OEMA, Unit Economics e Modelo *Land-and-Expand* — OpenDelta-VHR
 
 **Data-base: 28/12/2026 · Valores em BRL nominais · Horizonte: 12 meses.**  
-Este documento detalha: (1) o **TCO transparente de um piloto estadual (OEMA)** do **OpenDelta-VHR** (Desafio 2 · Cláusula 4.4) comparado ao custo tradicional de remapeamento bienal; (2) a arquitetura de **sustentabilidade *Land-and-Expand*** 100% compatível com a **Cláusula 13.2 do Edital Enap nº 299/2026** e com a licença **`GPL-3.0-or-later`**; e (3) os **Unit Economics privados realistas** alavancados pela convergência regulatória de **2027 (CMN 5.267, CMN 5.303 e EUDR)**. Valores unitários são hipóteses transparentes de planejamento — não constituem cotação vinculante nem economia faturada em produção estadual — e serão aferidos em piloto autorizado na Fase 2.
+Este documento detalha: (1) o **TCO transparente de um piloto estadual (OEMA)** do **OpenDelta-VHR** (Desafio 2 · Cláusula 4.4) comparado ao custo tradicional de remapeamento bienal; (2) a arquitetura de **sustentabilidade *Land-and-Expand*** 100% alinhada à **Cláusula 12 (§§12.1 e 12.5)** e ao **Briefing Oficial (código aberto / DPG)** sob licença **`GPL-3.0-or-later`**, e autossustentável frente à ausência de compromisso de contratação pública (**Cláusula 13.2**); e (3) os **Unit Economics privados realistas** alavancados pela convergência regulatória de **2027 (CMN 5.267, CMN 5.303 e EUDR)**. Valores unitários são hipóteses transparentes de planejamento — não constituem cotação vinculante nem economia faturada em produção estadual — e serão aferidos em piloto autorizado na Fase 2.
 
 ---
 
@@ -53,9 +53,9 @@ Os custos ultrabaixos acima decorrem diretamente da arquitetura já executada em
 
 ---
 
-## 3. Modelo de Negócio *Land-and-Expand* (Imune à Cláusula 13.2)
+## 3. Modelo de Negócio *Land-and-Expand* (Alinhado à Cláusula 12 · §§12.1/12.5 e Autossustentável frente à Cláusula 13.2)
 
-O **OpenDelta-VHR** resolve a aparente tensão da **Cláusula 13.2 do Edital** (*código aberto obrigatório vs. negócio sustentável*) usando um **motor comercial privado imediato (*Counter-Positioning*)** acoplado a um **núcleo público 100% `GPL-3.0-or-later`**:
+O **OpenDelta-VHR** concilia integralmente a diretriz de código aberto e Bem Público Digital da **Cláusula 12 (§§12.1 e 12.5) e do Briefing Oficial (código aberto / DPG)** com a **ausência de compromisso de contratação pelo poder público (Cláusula 13.2)**, usando um **motor comercial privado imediato (*Counter-Positioning*)** acoplado a um **núcleo público 100% `GPL-3.0-or-later`**:
 
 ### 3.1 O *Counter-Positioning* no Mercado Privado (Por que Pagar Agora?)
 
@@ -70,7 +70,7 @@ O **OpenDelta-VHR** resolve a aparente tensão da **Cláusula 13.2 do Edital** (
 
 | Camada / Oferta | Público-Alvo | Preço de Referência | Relação com o Núcleo `GPL-3.0-or-later` |
 |---|---|---|---|
-| **0. Núcleo Público DPG** | MGI, SFB, 27 OEMAs estaduais, universidades e países tropicais (UN DPGA) | **`R$ 0`** *(100% código aberto)* | Motor integral (cascata STAC 4 sensores, corregistro FFT, cirurgia `v0 → v1`, validador ISO 19157, Plugin PyQGIS HITL e Web Workbench) livre e auditável — total aderência à Cláusula 13.2 e §12.5. |
+| **0. Núcleo Público DPG** | MGI, SFB, 27 OEMAs estaduais, universidades e países tropicais (UN DPGA) | **`R$ 0`** *(100% código aberto)* | Motor integral (cascata STAC 4 sensores, corregistro FFT, cirurgia `v0 → v1`, validador ISO 19157, Plugin PyQGIS HITL e Web Workbench) livre e auditável — total aderência à Cláusula 12 (§§12.1 e 12.5) e ao Briefing Oficial (código aberto / DPG). |
 | **1. *LAND* — Dossiê Visual 2 m via PIX** *(autoatendimento sob demanda)* | **Advogados agrários, consultorias de PRA/PRAD, engenheiros florestais e produtores** barrados pela trava PRODES (`CMN 5.303`) ou EUDR | **`R$ 299`** por imóvel *(pagamento instantâneo PIX)* | Serviço hospedado pronto em minutos: recortes `CBERS-4A 2 m` corregistrados + `Sentinel-2 2019 × atual` + `Sentinel-1 SAR` (se Amazônia) + `DeltaPack .gpkg` + relatório `ISO 19157 / PEC-PCD` SHA-256 — **pronto para subsidiar a ART do engenheiro florestal** e o protocolo bancário/OEMA. |
 | **2. *EXPAND* — Plano "Escudo Carteira 01/07"** *(MRR recorrente)* | Escritórios de engenharia ambiental/agrária, consultorias PRA, correspondentes bancários e cooperativas com carteiras `> 4–15 MF` e `> 300 ha` | **`R$ 1.290 / mês`** *(MRR · até 10 dossiês 2 m/mês + triagem contínua S2 de até 100 imóveis + histórico `v0 → vn` + conector `BYO-Key`)* | Operação gerenciada multi-imóvel, alertas automáticos quando uma janela limpa `CBERS-4A L4` (31 dias) fica disponível sobre imóveis da carteira, SLA de suporte técnico e gestão de protocolos estaduais. |
 | **3. Escala Institucional — ACT → CPSI Estadual** *(2º sem/2027)* | OEMAs estaduais e consórcios intermunicipais | **ACT piloto gratuito** → **CPSI** (LC 182/2021) de suporte/implantação | Implantação assistida do plugin PyQGIS HITL, integração de ortofotos estaduais via `BYO-Key`, capacitação de analistas e suporte SLA (modelo Red Hat sobre software livre). |
@@ -93,7 +93,7 @@ Separamos rigorosamente a **margem de infraestrutura cloud** da **margem operaci
 ### Sensibilidade e Alavanca de Conversão nos 90 Dias de Fase 2 (`08/03` a `10/06/2027`)
 
 - **Conversão natural *Land-and-Expand*:** um escritório de engenharia florestal ou advocacia agrária que compra **1 Dossiê Visual 2 m (`R$ 299` no PIX)** para destravar o crédito de um cliente barrado pela **CMN 5.303** rapidamente identifica **5 a 40 clientes semelhantes** na própria carteira às vésperas de **`01/07/2027` (`> 4–15 MF`)** — tornando a migração para o **Plano "Escudo Carteira 01/07" (`R$ 1.290/mês`)** economicamente óbvia (a partir de 5 imóveis/mês o plano sai mais barato que compras avulsas, com monitoramento contínuo incluso).
-- **Zero risco de colisão com a Cláusula 13.2:** caso uma OEMA ou consultoria queira baixar o código `GPL-3.0-or-later` do GitHub e rodar gratuitamente na própria infraestrutura, tem pleno direito legal e técnico de fazê-lo. A receita provém da **velocidade de entrega, infraestrutura pronta, monitoramento automatizado de janelas CBERS-4A e suporte técnico especializado**.
+- **Alinhamento integral à Cláusula 12 (§§12.1 e 12.5), ao Briefing Oficial (DPG) e à Cláusula 13.2:** caso uma OEMA ou consultoria queira baixar o código `GPL-3.0-or-later` em [https://github.com/urielcontardi/opendelta-vhr](https://github.com/urielcontardi/opendelta-vhr) e rodar gratuitamente na própria infraestrutura, tem pleno direito legal e técnico de fazê-lo. Como a **Cláusula 13.2** estabelece ausência de compromisso de contratação pública, o modelo *Land-and-Expand* garante autossustentabilidade privada via **velocidade de entrega, infraestrutura pronta, monitoramento automatizado de janelas CBERS-4A e suporte técnico especializado**.
 
 ---
 
