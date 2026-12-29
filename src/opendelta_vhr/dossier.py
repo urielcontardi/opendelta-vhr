@@ -106,11 +106,14 @@ def save_rgb_cutout_png(
     h, w = rgb.shape[:2]
     if overlays:
         img = _draw_geometries_on_image(img, transform, crs, overlays)
-    if w > 0 and target_width and w != target_width:
-        scale = target_width / float(w)
-        img = img.resize((target_width, max(1, int(round(h * scale)))), Image.Resampling.LANCZOS)
+    if max(w, h) > 0 and target_width and max(w, h) > target_width:
+        scale = target_width / float(max(w, h))
+        img = img.resize(
+            (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
+            Image.Resampling.LANCZOS,
+        )
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_path, format="PNG", optimize=True)
+    img.save(out_path, format="PNG", optimize=True, compress_level=9)
     return out_path
 
 
@@ -146,11 +149,14 @@ def save_gray_or_sar_png(
     h, w = rgb.shape[:2]
     if overlays:
         img = _draw_geometries_on_image(img, transform, crs, overlays)
-    if w > 0 and target_width and w != target_width:
-        scale = target_width / float(w)
-        img = img.resize((target_width, max(1, int(round(h * scale)))), Image.Resampling.LANCZOS)
+    if max(w, h) > 0 and target_width and max(w, h) > target_width:
+        scale = target_width / float(max(w, h))
+        img = img.resize(
+            (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
+            Image.Resampling.LANCZOS,
+        )
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_path, format="PNG", optimize=True)
+    img.save(out_path, format="PNG", optimize=True, compress_level=9)
     return out_path
 
 
@@ -185,11 +191,14 @@ def save_dndvi_map_png(
     img = Image.fromarray(rgb, mode="RGB")
     if overlays:
         img = _draw_geometries_on_image(img, transform, crs, overlays)
-    if w > 0 and target_width and w != target_width:
-        scale = target_width / float(w)
-        img = img.resize((target_width, max(1, int(round(h * scale)))), Image.Resampling.LANCZOS)
+    if max(w, h) > 0 and target_width and max(w, h) > target_width:
+        scale = target_width / float(max(w, h))
+        img = img.resize(
+            (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
+            Image.Resampling.LANCZOS,
+        )
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_path, format="PNG", optimize=True)
+    img.save(out_path, format="PNG", optimize=True, compress_level=9)
     return out_path
 
 
@@ -213,8 +222,20 @@ class DossierOutput:
     html_sha256: str
 
 
-def _encode_png_data_uri(path: Path) -> str:
+def _encode_png_data_uri(path: Path, max_embed_bytes: int = 650_000) -> str:
     raw = path.read_bytes()
+    if len(raw) > max_embed_bytes:
+        import io
+
+        with Image.open(path) as im:
+            im_rgb = im.convert("RGB")
+            scale = (max_embed_bytes / float(len(raw))) ** 0.5
+            new_w = max(320, int(round(im_rgb.width * scale)))
+            new_h = max(240, int(round(im_rgb.height * scale)))
+            resized = im_rgb.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            resized.save(buf, format="PNG", optimize=True, compress_level=9)
+            raw = buf.getvalue()
     b64 = base64.b64encode(raw).decode("ascii")
     return f"data:image/png;base64,{b64}"
 
@@ -550,8 +571,8 @@ def generate_visual_dossier_html(
     </section>
 
     <section class="block">
-      <h2>2. Corregistro Sub-Pixel Físico &amp; Acurácia Planimétrica PEC-PCD (ET-CQDG)</h2>
-      <p>Corregistro realizado por correlação de fase FFT multi-tile (princípio AROSICS) com translação afim pura — <strong>zero pixels sintéticos (SEN2SR proibido)</strong> e declaração honesta de classe PEC-PCD por cena:</p>
+      <h2>2. Corregistro Sub-Pixel Físico &amp; Acurácia Planimétrica PEC-PCD Relativa (ET-CQDG)</h2>
+      <p>Corregistro realizado por correlação de fase FFT multi-tile (princípio AROSICS) com translação afim pura — <strong>zero pixels sintéticos (SEN2SR proibido)</strong>. RMSE/CE90 e PEC-PCD medem <strong>aderência posicional relativa ao referencial Sentinel-2 L2A</strong> (consistência multitemporal); a certificação cartográfica absoluta ET-CQDG 1:10.000 requer pontos de controle GNSS/IBGE (RBMC) na etapa de homologação estadual (OEMA):</p>
       {coreg_html}
     </section>
 

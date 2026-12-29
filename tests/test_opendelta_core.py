@@ -15,6 +15,11 @@ from rasterio.transform import from_origin
 from scipy.ndimage import shift as ndimage_shift
 from shapely.geometry import Polygon, box
 
+from opendelta_vhr.benchmark import (
+    aggregate_biome_benchmark,
+    compute_bitemporal_sar_delta_metrics,
+    compute_confusion_matrix_vs_prodes,
+)
 from opendelta_vhr.config import (
     BYOKeyProviderConfig,
     CutoffPreset,
@@ -404,7 +409,77 @@ def test_dossier_neutrality_and_hitl_audit_chain(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 6. Real 2-Biome Satellite Pilot Integrity Verification
+# 6. Confusion Matrix Benchmark (EPSG:6933) & Bitemporal SAR Δγ0 Unit Tests
+# ---------------------------------------------------------------------------
+
+
+def test_confusion_matrix_vs_prodes_and_aggregate() -> None:
+    prop = box(-45.26, -12.95, -45.24, -12.93)
+    # PRODES covers left half of property; Delta covers middle half (50% overlap -> TP=50%, FP=50%, FN=50%)
+    prodes_poly = box(-45.26, -12.95, -45.25, -12.93)
+    delta_poly = box(-45.255, -12.95, -45.245, -12.93)
+
+    prodes_gdf = gpd.GeoDataFrame([{"year": 2024}], geometry=[prodes_poly], crs="EPSG:4326")
+    delta_gdf = gpd.GeoDataFrame([{"delta_id": "D001"}], geometry=[delta_poly], crs="EPSG:4326")
+
+    cm = compute_confusion_matrix_vs_prodes(
+        slug="test_cerrado",
+        cod_imovel="BA-TEST-CM",
+        bioma="Cerrado",
+        uf="BA",
+        municipio="São Desidério",
+        property_geom_wgs84=prop,
+        delta_gdf=delta_gdf,
+        prodes_gdf=prodes_gdf,
+    )
+    assert cm.equal_area_crs == "EPSG:6933"
+    assert cm.tp_ha > 0 and cm.fp_ha > 0 and cm.fn_ha > 0
+    assert cm.precision == pytest.approx(0.5, abs=0.02)
+    assert cm.recall == pytest.approx(0.5, abs=0.02)
+    assert cm.f1 == pytest.approx(0.5, abs=0.02)
+    assert cm.iou == pytest.approx(1.0 / 3.0, abs=0.02)
+
+    agg = aggregate_biome_benchmark([cm])
+    assert agg["n_biomes"] == 1
+    assert agg["equal_area_crs"] == "EPSG:6933"
+    assert agg["aggregate"]["micro_f1"] == pytest.approx(cm.f1, abs=1e-4)
+    assert agg["aggregate"]["macro_iou"] == pytest.approx(cm.iou, abs=1e-4)
+
+
+def test_bitemporal_sar_delta_gamma0_metrics() -> None:
+    shape = (40, 40)
+    prop_mask = np.ones(shape, dtype=bool)
+    prodes_mask = np.zeros(shape, dtype=bool)
+    prodes_mask[10:30, 10:30] = True  # 400 px deforested
+
+    # Pre-2019: forest canopy (-12 dB VH, -6 dB VV)
+    vh_pre = np.full(shape, 10.0 ** (-12.0 / 10.0), dtype=np.float32)
+    vv_pre = np.full(shape, 10.0 ** (-6.0 / 10.0), dtype=np.float32)
+    # Recent 2026: -3 dB backscatter drop inside PRODES, stable outside
+    vh_rec = vh_pre.copy()
+    vv_rec = vv_pre.copy()
+    vh_rec[prodes_mask] = 10.0 ** (-15.0 / 10.0)
+    vv_rec[prodes_mask] = 10.0 ** (-9.0 / 10.0)
+
+    sar = compute_bitemporal_sar_delta_metrics(
+        vv_pre_linear=vv_pre,
+        vv_rec_linear=vv_rec,
+        vh_pre_linear=vh_pre,
+        vh_rec_linear=vh_rec,
+        prop_mask=prop_mask,
+        prodes_mask=prodes_mask,
+        pixel_area_ha=0.01,
+        sar_drop_threshold_db=-2.0,
+    )
+    assert sar["vh_inside_prodes"]["delta_gamma0_mean_db"] == pytest.approx(-3.0, abs=0.05)
+    assert sar["vv_inside_prodes"]["delta_gamma0_mean_db"] == pytest.approx(-3.0, abs=0.05)
+    assert sar["vh_outside_prodes"]["delta_gamma0_mean_db"] == pytest.approx(0.0, abs=0.05)
+    assert sar["vh_prodes_vs_stable_contrast_db"] == pytest.approx(-3.0, abs=0.05)
+    assert sar["sar_structural_drop_inside_prodes_ha"] == pytest.approx(4.0, abs=0.01)
+
+
+# ---------------------------------------------------------------------------
+# 7. Real 6-Biome Satellite Pilot, Confusion Matrix & Cloudy SAR Integrity
 # ---------------------------------------------------------------------------
 
 
@@ -416,10 +491,40 @@ def test_real_pilot_outputs_integrity() -> None:
     metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
     assert metrics["license"] == "GPL-3.0-or-later"
     assert metrics["cutoff_date"] == "2019-07-31"
-    assert len(metrics["pilots"]) == 2
+    assert len(metrics["pilots"]) == 6
 
     biomes = {p["property"]["bioma"] for p in metrics["pilots"]}
-    assert biomes == {"Cerrado", "Amazônia Legal"}
+    assert biomes == {
+        "Cerrado",
+        "Amazônia Legal",
+        "Mata Atlântica",
+        "Caatinga",
+        "Pantanal",
+        "Pampa",
+    }
+
+    # Verify 6-biome confusion matrix benchmark vs PRODES in EPSG:6933
+    bench = metrics["benchmark_6_biomas"]
+    assert bench["n_biomes"] == 6
+    assert bench["equal_area_crs"] == "EPSG:6933"
+    assert len(bench["per_biome"]) == 6
+    agg = bench["aggregate"]
+    assert agg["prodes_ha"] > 500.0
+    assert agg["tp_ha"] > 0.0
+    assert 0.0 < agg["micro_f1"] <= 1.0
+    assert 0.0 < agg["micro_iou"] <= 1.0
+
+    # Verify empirical cloudy (>70%) Amazonian SAR bitemporal validation
+    sar_val = metrics["cloudy_sar_validation"]
+    opt_cloudy = sar_val["cloudy_optical_scene"]
+    assert opt_cloudy["scene_cloud_cover_pct"] > 70.0
+    assert opt_cloudy["local_scl_cloud_pct"] > 70.0
+    assert opt_cloudy["optical_status_triggered"] == "pendente_janela_optica_vhr"
+    assert opt_cloudy["fabricated_optical_polygons"] == 0
+    sar_met = sar_val["sar_bitemporal_metrics"]
+    assert sar_met["vh_inside_prodes"]["delta_gamma0_mean_db"] < 0.0
+    assert sar_met["vv_inside_prodes"]["delta_gamma0_mean_db"] < 0.0
+    assert sar_met["vh_prodes_vs_stable_contrast_db"] < 0.0
 
     for p in metrics["pilots"]:
         # Real STAC scenes captured (S2 anchor 2019 + S2 recent + CBERS-4A L4 2m)
@@ -448,7 +553,8 @@ def test_real_pilot_outputs_integrity() -> None:
             assert arr.ndim == 3 and arr.shape[2] == 3
             assert float(arr.std()) > 10.0, f"PNG {key} parece vazio/uniforme (std={arr.std()})"
 
-        # Self-contained HTML dossier exists
+        # Self-contained HTML dossier exists and respects < 5 MB git hygiene
         dossier_html = PILOT_ROOT / p["artifacts"]["dossier_html"]
         assert dossier_html.exists()
+        assert dossier_html.stat().st_size < 5 * 1024 * 1024
         assert "ASV-washing" not in dossier_html.read_text(encoding="utf-8")

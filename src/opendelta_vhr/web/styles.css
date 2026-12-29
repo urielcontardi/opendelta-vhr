@@ -266,24 +266,26 @@ code {
 
 .pilot-switcher {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  flex: 1 1 620px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1 1 780px;
   min-width: 0;
 }
 
 .pilot-pill {
   appearance: none;
+  width: 100%;
+  overflow: hidden;
   text-align: left;
   background: var(--bg-surface);
   border: 1px solid var(--rule);
   border-left: 3px solid var(--rule-strong);
   border-radius: var(--radius-md);
-  padding: 10px 14px;
+  padding: 8px 11px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
@@ -301,37 +303,50 @@ code {
 }
 
 .pilot-pill-top {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pilot-pill-name {
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--ink);
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pilot-pill-top .chip {
+  flex-shrink: 0;
 }
 
 .pilot-pill-meta {
-  font-size: 0.79rem;
+  width: 100%;
+  font-size: 0.74rem;
   color: var(--ink-muted);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pilot-meta-strip {
   background: var(--bg-surface);
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
-  padding: 10px 14px;
-  flex: 0 1 380px;
+  padding: 8px 12px;
+  flex: 0 1 320px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 3px;
-  font-size: 0.78rem;
+  gap: 2px;
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 
@@ -873,6 +888,138 @@ code {
 }
 
 /* --------------------------------------------------------------------------
+ * Benchmark 6 Biomes · Confusion Matrix & Cloudy >70% SAR Assay Card
+ * -------------------------------------------------------------------------- */
+
+.benchmark-card {
+  margin-top: 16px;
+}
+
+.benchmark-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.benchmark-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.benchmark-table-col {
+  min-width: 0;
+}
+
+.benchmark-table {
+  min-width: 640px;
+}
+
+.benchmark-table th,
+.benchmark-table td.mono {
+  white-space: nowrap;
+}
+
+.benchmark-table tbody tr {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.benchmark-table tbody tr:hover {
+  background: var(--bg-paper);
+}
+
+.benchmark-table tbody tr.is-active-row {
+  background: var(--forest-soft);
+}
+
+.benchmark-table tfoot td {
+  background: var(--bg-subtle);
+  border-top: 2px solid var(--rule-strong);
+  border-bottom: 0;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+
+.benchmark-note {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.48;
+  color: var(--ink-muted);
+  background: var(--bg-paper);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--forest);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+}
+
+.sar-assay-box {
+  background: var(--bg-paper);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--amber);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sar-assay-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sar-assay-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sar-assay-sub {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.sar-delta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sar-delta-row {
+  background: var(--bg-surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 0.76rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sar-delta-row strong {
+  color: var(--ink);
+}
+
+.sar-assay-foot {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------------------------------
  * Tab 2: HITL Analyst Queue & Live SHA-256 Chain
  * -------------------------------------------------------------------------- */
 
@@ -1318,10 +1465,15 @@ code {
 
 @media (max-width: 1120px) {
   .comparator-layout,
+  .benchmark-grid,
   .hitl-grid,
   .byo-top-grid,
   .byo-contract-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pilot-switcher {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cascade-grid {
@@ -1351,7 +1503,31 @@ code {
     white-space: normal;
   }
 
-  .pilot-switcher,
+  .pilot-switcher {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pilot-pill {
+    padding: 7px 8px;
+  }
+
+  .pilot-pill-name {
+    font-size: 0.78rem;
+  }
+
+  .pilot-pill-top .chip {
+    font-size: 0.64rem;
+    padding: 1px 5px;
+  }
+
+  .pilot-pill-meta {
+    font-size: 0.69rem;
+  }
+
+  .pilot-meta-strip {
+    flex: 1 1 100%;
+  }
+
   .form-row-2,
   .provenance-bar,
   .cascade-grid,
@@ -1388,6 +1564,12 @@ code {
 
   .data-table td {
     overflow-wrap: anywhere;
+  }
+
+  .benchmark-table th,
+  .benchmark-table td {
+    white-space: nowrap;
+    overflow-wrap: normal;
   }
 }
 

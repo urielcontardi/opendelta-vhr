@@ -3,30 +3,30 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OpenDelta-VHR — Piloto Real 2m (Cerrado × Amazônia Legal)</title>
+  <title>OpenDelta-VHR — Piloto Real 2m nos 6 Biomas Brasileiros</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
-    main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+    main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 48px; }
     header { background: #0f172a; color: #f8fafc; padding: 24px 28px; border-radius: 12px; margin-bottom: 22px; }
     header h1 { margin: 0 0 8px; font-size: 1.5rem; }
     header p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 20px; }
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
     .card-head { padding: 16px 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid #e2e8f0; }
-    .card-head h2 { margin: 4px 0 2px; font-size: 1.15rem; }
-    .biome { display: inline-block; background: #0f766e; color: #fff; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
-    .seal { background: #e2e8f0; color: #0f172a; font-size: 0.76rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+    .card-head h2 { margin: 4px 0 2px; font-size: 1.12rem; }
+    .biome { display: inline-block; background: #166534; color: #fff; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
+    .seal { background: #e2e8f0; color: #0f172a; font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
     .card img { width: 100%; height: auto; display: block; background: #0b1120; }
-    .stats { padding: 14px 18px; font-size: 0.88rem; display: grid; gap: 6px; flex: 1; }
+    .stats { padding: 14px 18px; font-size: 0.86rem; display: grid; gap: 6px; flex: 1; }
     .cta { display: block; text-align: center; padding: 12px 16px; background: #0f172a; color: #fff; text-decoration: none; font-weight: 600; }
-    .cta:hover { background: #0f766e; }
-    code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; font-size: 0.8rem; }
+    .cta:hover { background: #166534; }
+    code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; font-size: 0.78rem; word-break: break-all; }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>OpenDelta-VHR — Piloto Real em 2 Biomas Contrastantes (Desafio 2 · InovaCAR)</h1>
+      <h1>OpenDelta-VHR — Piloto Real em Todos os 6 Biomas Brasileiros (Desafio 2 · InovaCAR)</h1>
       <p>O programa gratuito NICFI/PlanetScope encerrou em janeiro/2025 e a licitação da nova fase foi cancelada em setembro/2025. O OpenDelta-VHR adota o CBERS-4A WPM L4 (2 m real, INPE, CC-BY) como resposta aberta e soberana pós-NICFI — respeitando seu lançamento em 20/12/2019 e revisita nominal de 31 dias — combinado com Sentinel-2 L2A (10 m), fallback Sentinel-1 RTC SAR para nuvens persistentes e conector BYO-Key agnóstico.</p>
     </header>
     <div class="grid">
@@ -39,12 +39,13 @@
                 </div>
                 <span class="seal">APROVADO_PARA_FILA_HITL (100.0/100)</span>
               </div>
-              <img src="cerrado_ba_sao_desiderio/BA-2928901-5D6B5799F9B24475A042F72CC799EC03_04_cbers4a_2m_coreg.png" alt="CBERS-4A 2m corregistrado em Sao Desiderio/BA" />
+              <img src="cerrado_ba_sao_desiderio/BA-2928901-5D6B5799F9B24475A042F72CC799EC03_04_cbers4a_2m_coreg.png" alt="Recorte 2m corregistrado em Sao Desiderio/BA" />
               <div class="stats">
                 <div><strong>Área CAR:</strong> 499.6 ha (7.69 MF)</div>
                 <div><strong>PRODES pós-2019:</strong> 156.87 ha</div>
                 <div><strong>Delta v1 detectado:</strong> 153.2652 ha (4 pol.)</div>
-                <div><strong>RMSE Radial Real:</strong> 2.987 m (Classe B (1:10.000))</div>
+                <div><strong>Matriz PRODES (EPSG:6933):</strong> F1 96.9% · IoU 93.9%</div>
+                <div><strong>RMSE Relativo (S2 L2A):</strong> 2.987 m (Classe B (1:10.000))</div>
                 <div><strong>Fallback SAR:</strong> Não necessário</div>
               </div>
               <a class="cta" href="cerrado_ba_sao_desiderio/dossier_BA-2928901-5D6B5799F9B24475A042F72CC799EC03.html">Abrir Dossiê Visual 2m Completo →</a>
@@ -59,15 +60,100 @@
                 </div>
                 <span class="seal">APROVADO_COM_RESSALVA_NUVEM_SAR (100.0/100)</span>
               </div>
-              <img src="amazonia_pa_moju/PA-1504703-23D241AE20B94580974CF584DC9D2EA3_04_cbers4a_2m_coreg.png" alt="CBERS-4A 2m corregistrado em Moju/PA" />
+              <img src="amazonia_pa_moju/PA-1504703-23D241AE20B94580974CF584DC9D2EA3_04_cbers4a_2m_coreg.png" alt="Recorte 2m corregistrado em Moju/PA" />
               <div class="stats">
                 <div><strong>Área CAR:</strong> 350.02 ha (5.0 MF)</div>
                 <div><strong>PRODES pós-2019:</strong> 159.33 ha</div>
                 <div><strong>Delta v1 detectado:</strong> 279.526 ha (3 pol.)</div>
-                <div><strong>RMSE Radial Real:</strong> 2.165 m (Classe B (1:10.000))</div>
+                <div><strong>Matriz PRODES (EPSG:6933):</strong> F1 54.8% · IoU 37.7%</div>
+                <div><strong>RMSE Relativo (S2 L2A):</strong> 2.165 m (Classe B (1:10.000))</div>
                 <div><strong>Fallback SAR:</strong> Ativo (S1D_IW_RTCH_1SDV_20260729_003886_007049_3923)</div>
               </div>
               <a class="cta" href="amazonia_pa_moju/dossier_PA-1504703-23D241AE20B94580974CF584DC9D2EA3.html">Abrir Dossiê Visual 2m Completo →</a>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <span class="biome">Mata Atlântica</span>
+                  <h2>Encruzilhada / BA</h2>
+                  <p class="code"><code>BA-2910404-193531C57525428ABBD4CB22EE8DC753</code></p>
+                </div>
+                <span class="seal">APROVADO_PARA_FILA_HITL (100.0/100)</span>
+              </div>
+              <img src="mata_atlantica_ba_encruzilhada/BA-2910404-193531C57525428ABBD4CB22EE8DC753_04_cbers4a_2m_coreg.png" alt="Recorte 2m corregistrado em Encruzilhada/BA" />
+              <div class="stats">
+                <div><strong>Área CAR:</strong> 379.92 ha (7.59 MF)</div>
+                <div><strong>PRODES pós-2019:</strong> 204.79 ha</div>
+                <div><strong>Delta v1 detectado:</strong> 194.8295 ha (3 pol.)</div>
+                <div><strong>Matriz PRODES (EPSG:6933):</strong> F1 71.7% · IoU 55.9%</div>
+                <div><strong>RMSE Relativo (S2 L2A):</strong> 4.117 m (Classe C (1:10.000))</div>
+                <div><strong>Fallback SAR:</strong> Não necessário</div>
+              </div>
+              <a class="cta" href="mata_atlantica_ba_encruzilhada/dossier_BA-2910404-193531C57525428ABBD4CB22EE8DC753.html">Abrir Dossiê Visual 2m Completo →</a>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <span class="biome">Caatinga</span>
+                  <h2>Santa Quiteria / CE</h2>
+                  <p class="code"><code>CE-2312205-6D414722F6214E9DB3BD3E57EB570708</code></p>
+                </div>
+                <span class="seal">APROVADO_PARA_FILA_HITL (100.0/100)</span>
+              </div>
+              <img src="caatinga_ce_santa_quiteria/CE-2312205-6D414722F6214E9DB3BD3E57EB570708_04_cbers4a_2m_coreg.png" alt="Recorte 2m corregistrado em Santa Quiteria/CE" />
+              <div class="stats">
+                <div><strong>Área CAR:</strong> 387.92 ha (7.05 MF)</div>
+                <div><strong>PRODES pós-2019:</strong> 196.97 ha</div>
+                <div><strong>Delta v1 detectado:</strong> 200.4769 ha (12 pol.)</div>
+                <div><strong>Matriz PRODES (EPSG:6933):</strong> F1 59.2% · IoU 42.1%</div>
+                <div><strong>RMSE Relativo (S2 L2A):</strong> 2.621 m (Classe B (1:10.000))</div>
+                <div><strong>Fallback SAR:</strong> Não necessário</div>
+              </div>
+              <a class="cta" href="caatinga_ce_santa_quiteria/dossier_CE-2312205-6D414722F6214E9DB3BD3E57EB570708.html">Abrir Dossiê Visual 2m Completo →</a>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <span class="biome">Pantanal</span>
+                  <h2>Corumba / MS</h2>
+                  <p class="code"><code>MS-5003207-67B29E7D66514F1E8F191C4BD4D4CEDC</code></p>
+                </div>
+                <span class="seal">APROVADO_PARA_FILA_HITL (100.0/100)</span>
+              </div>
+              <img src="pantanal_ms_corumba/MS-5003207-67B29E7D66514F1E8F191C4BD4D4CEDC_04_cbers4a_2m_coreg.png" alt="Recorte 2m corregistrado em Corumba/MS" />
+              <div class="stats">
+                <div><strong>Área CAR:</strong> 549.64 ha (5.0 MF)</div>
+                <div><strong>PRODES pós-2019:</strong> 316.22 ha</div>
+                <div><strong>Delta v1 detectado:</strong> 108.3947 ha (26 pol.)</div>
+                <div><strong>Matriz PRODES (EPSG:6933):</strong> F1 43.8% · IoU 28.1%</div>
+                <div><strong>RMSE Relativo (S2 L2A):</strong> 2.207 m (Classe B (1:10.000))</div>
+                <div><strong>Fallback SAR:</strong> Não necessário</div>
+              </div>
+              <a class="cta" href="pantanal_ms_corumba/dossier_MS-5003207-67B29E7D66514F1E8F191C4BD4D4CEDC.html">Abrir Dossiê Visual 2m Completo →</a>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <span class="biome">Pampa</span>
+                  <h2>Sao Gabriel / RS</h2>
+                  <p class="code"><code>RS-4318309-62DCA11E0C494BBEAB44FAE4CFAD15C1</code></p>
+                </div>
+                <span class="seal">APROVADO_PARA_FILA_HITL (100.0/100)</span>
+              </div>
+              <img src="pampa_rs_sao_gabriel/RS-4318309-62DCA11E0C494BBEAB44FAE4CFAD15C1_04_cbers4a_2m_coreg.png" alt="Recorte 2m corregistrado em Sao Gabriel/RS" />
+              <div class="stats">
+                <div><strong>Área CAR:</strong> 456.46 ha (16.3 MF)</div>
+                <div><strong>PRODES pós-2019:</strong> 223.77 ha</div>
+                <div><strong>Delta v1 detectado:</strong> 254.2905 ha (3 pol.)</div>
+                <div><strong>Matriz PRODES (EPSG:6933):</strong> F1 26.1% · IoU 15.0%</div>
+                <div><strong>RMSE Relativo (S2 L2A):</strong> 5.698 m (Classe D (1:10.000))</div>
+                <div><strong>Fallback SAR:</strong> Não necessário</div>
+              </div>
+              <a class="cta" href="pampa_rs_sao_gabriel/dossier_RS-4318309-62DCA11E0C494BBEAB44FAE4CFAD15C1.html">Abrir Dossiê Visual 2m Completo →</a>
             </article>
             </div>
   </main>

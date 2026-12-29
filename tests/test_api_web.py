@@ -52,9 +52,26 @@ def test_list_and_detail_pilots_and_media(client: TestClient) -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert body["license"] == "GPL-3.0-or-later"
-    assert body["count"] == 2
+    assert body["count"] == 6
     slugs = [p["pilot_id"] for p in body["pilots"]]
-    assert slugs == ["cerrado_ba_sao_desiderio", "amazonia_pa_moju"]
+    assert slugs == [
+        "cerrado_ba_sao_desiderio",
+        "amazonia_pa_moju",
+        "mata_atlantica_ba_encruzilhada",
+        "caatinga_ce_santa_quiteria",
+        "pantanal_ms_corumba",
+        "pampa_rs_sao_gabriel",
+    ]
+    assert body["benchmark_6_biomas"]["n_biomes"] == 6
+    assert body["cloudy_sar_validation"]["cloudy_optical_scene"]["optical_status_triggered"] == "pendente_janela_optica_vhr"
+
+    # Dedicated benchmark endpoint
+    bench_resp = client.get("/api/v1/benchmark")
+    assert bench_resp.status_code == 200
+    bench_body = bench_resp.json()
+    assert bench_body["benchmark_6_biomas"]["n_biomes"] == 6
+    assert bench_body["benchmark_6_biomas"]["equal_area_crs"] == "EPSG:6933"
+    assert bench_body["cloudy_sar_validation"]["cloudy_optical_scene"]["fabricated_optical_polygons"] == 0
 
     # Check São Desidério/BA detail + real media PNG + vector overlays
     ba = client.get("/api/v1/pilots/cerrado_ba_sao_desiderio")
@@ -63,6 +80,7 @@ def test_list_and_detail_pilots_and_media(client: TestClient) -> None:
     assert ba_data["property"]["uf"] == "BA"
     assert ba_data["iso19157"]["quality_score"] == 100.0
     assert ba_data["summary_badges"]["prodes_adherence_pct"] == 97.7
+    assert ba_data["summary_badges"]["prodes_f1_pct"] > 90.0
     assert len(ba_data["delta_polygons"]) == 4
     assert len(ba_data["vector_overlays"]["car_v0"]) == 1
     assert len(ba_data["vector_overlays"]["delta_v1"]) == 4
@@ -80,6 +98,22 @@ def test_list_and_detail_pilots_and_media(client: TestClient) -> None:
     assert "sentinel1_sar" in pa_data["media_urls"]
     assert pa_data["coregistration"]["shift_y_m"] == pytest.approx(9.238, abs=0.01)
 
+    # Check the 4 new biomes return valid detail + CBERS-4A 2m media PNG
+    for slug in (
+        "mata_atlantica_ba_encruzilhada",
+        "caatinga_ce_santa_quiteria",
+        "pantanal_ms_corumba",
+        "pampa_rs_sao_gabriel",
+    ):
+        r = client.get(f"/api/v1/pilots/{slug}")
+        assert r.status_code == 200
+        d = r.json()
+        assert d["iso19157"]["quality_score"] == 100.0
+        assert "cbers4a_2m" in d["media_urls"]
+        m_resp = client.get(d["media_urls"]["cbers4a_2m"])
+        assert m_resp.status_code == 200
+        assert m_resp.content.startswith(b"\x89PNG\r\n\x1a\n")
+
     cod_imovel = pa_data["property"]["cod_imovel"]
     pa_by_cod = client.get(f"/api/v1/pilots/{cod_imovel}")
     assert pa_by_cod.status_code == 200
@@ -90,7 +124,14 @@ def test_list_and_detail_pilots_and_media(client: TestClient) -> None:
 
 
 def test_dossier_html_and_gpkg_download(client: TestClient) -> None:
-    for pilot_id in ("cerrado_ba_sao_desiderio", "amazonia_pa_moju"):
+    for pilot_id in (
+        "cerrado_ba_sao_desiderio",
+        "amazonia_pa_moju",
+        "mata_atlantica_ba_encruzilhada",
+        "caatinga_ce_santa_quiteria",
+        "pantanal_ms_corumba",
+        "pampa_rs_sao_gabriel",
+    ):
         dossier_resp = client.get(f"/api/v1/pilots/{pilot_id}/dossier")
         assert dossier_resp.status_code == 200
         assert "text/html" in dossier_resp.headers["content-type"]

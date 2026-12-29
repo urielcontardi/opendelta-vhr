@@ -42,7 +42,7 @@
             <span class="chip chip-forest mono">GPL-3.0-or-later</span>
             <span class="chip chip-neutral">InovaCAR · Desafio 2</span>
           </div>
-          <p class="brand-sub">Evidência VHR 2m pós-NICFI · Corregistro PEC-PCD · Cirurgia Topológica v0→v1</p>
+          <p class="brand-sub">Evidência VHR 2m pós-NICFI nos 6 Biomas · PEC-PCD Relativo (S2 L2A) · Cirurgia v0→v1</p>
         </div>
       </div>
 
@@ -229,6 +229,48 @@
           <article class="card metric-card" id="card-topology"></article>
         </aside>
       </div>
+
+      <!-- Compact Editorial Card: 6-Biome Confusion Matrix (PRODES) & Cloudy >70% SAR Assay -->
+      <section class="card benchmark-card" id="benchmark-card" aria-label="Benchmark 6 Biomas, Matriz de Confusão PRODES e Ensaio SAR Nuvem acima de 70%">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Benchmark 6 Biomas · Matriz de Confusão (PRODES) &amp; Ensaio SAR Nuvem &gt;70%</h2>
+            <p class="card-sub">
+              Avaliação vetorial real em <code>EPSG:6933</code> (área equivalente global) contra INPE PRODES pós-31/07/2019 — clique em qualquer bioma para inspecionar no Comparador 2m.
+            </p>
+          </div>
+          <div class="benchmark-badges">
+            <span class="chip chip-forest mono" id="bench-n-biomes">N = 6 biomas</span>
+            <span class="chip chip-neutral mono" id="bench-mean-rmse">RMSE médio —</span>
+          </div>
+        </div>
+
+        <div class="benchmark-grid">
+          <div class="benchmark-table-col">
+            <div class="table-wrap">
+              <table class="data-table benchmark-table" aria-label="Tabela real de matriz de confusão PRODES e PEC-PCD relativo nos 6 biomas">
+                <thead>
+                  <tr>
+                    <th>Bioma · Município/UF</th>
+                    <th>PRODES / Δv1 (ha)</th>
+                    <th>Precision / Recall</th>
+                    <th>F1 / IoU</th>
+                    <th>RMSE Rel. (S2) · PEC-PCD</th>
+                    <th>ISO 19157</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-tbody"></tbody>
+                <tfoot id="benchmark-tfoot"></tfoot>
+              </table>
+            </div>
+            <p class="benchmark-note" id="benchmark-notes"></p>
+          </div>
+
+          <aside class="sar-assay-box" id="cloudy-sar-panel" aria-label="Ensaio empírico de cena amazônica com nuvem acima de 70% e SAR bitemporal">
+            <!-- Populated from /api/v1/pilots cloudy_sar_validation -->
+          </aside>
+        </div>
+      </section>
     </section>
 
     <!-- ================================================================ -->

@@ -93,7 +93,7 @@ def _build_layers_descriptor(pilot: dict[str, Any]) -> list[dict[str, Any]]:
         (
             "cbers4a_2m",
             "CBERS-4A WPM L4 (2m REAL corregistrado)",
-            f"INPE CC-BY · ΔX {coreg.get('shift_x_m', 0):+.2f}m / ΔY {coreg.get('shift_y_m', 0):+.2f}m · RMSE {coreg.get('rmse_radial_m', 0):.2f}m",
+            f"INPE CC-BY · ΔX {coreg.get('shift_x_m', 0):+.2f}m / ΔY {coreg.get('shift_y_m', 0):+.2f}m · RMSE rel. {coreg.get('rmse_radial_m', 0):.2f}m",
             scenes.get("cbers4a_l4_fused") or scenes.get("cbers4a_l4_dn"),
         ),
         (
@@ -150,6 +150,8 @@ def _enrich_pilot(pilot: dict[str, Any], pilot_root: Path) -> dict[str, Any]:
     gpkg_size_bytes = gpkg_file.stat().st_size if gpkg_file.exists() else 0
 
     media_urls = {k: f"/media/{v}" for k, v in artifacts.get("pngs", {}).items()}
+    coreg = pilot.get("coregistration") or {}
+    cm = pilot.get("confusion_matrix_prodes") or {}
 
     return {
         "pilot_id": slug,
@@ -158,10 +160,12 @@ def _enrich_pilot(pilot: dict[str, Any], pilot_root: Path) -> dict[str, Any]:
             "prodes_adherence_pct": prodes_adherence_pct,
             "area_ha": prop.get("area_ha"),
             "changed_area_ha": changed_ha,
-            "shift_magnitude_m": pilot.get("coregistration", {}).get("shift_magnitude_m"),
+            "shift_magnitude_m": coreg.get("shift_magnitude_m"),
             "sar_fallback_triggered": pilot.get("stac_scenes", {}).get("sar_fallback_triggered", False),
             "iso_score": pilot.get("iso19157", {}).get("quality_score"),
             "iso_seal": pilot.get("iso19157", {}).get("quality_seal"),
+            "prodes_f1_pct": round(float(cm["f1"]) * 100.0, 1) if "f1" in cm else None,
+            "prodes_iou_pct": round(float(cm["iou"]) * 100.0, 1) if "iou" in cm else None,
         },
         "media_urls": media_urls,
         "layers": _build_layers_descriptor(pilot),
@@ -225,11 +229,11 @@ def _geom_to_svg_paths(
     return paths
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=16)
 def _extract_pilot_gpkg_details(gpkg_path_str: str, tif_path_str: str) -> dict[str, Any]:
     """Read delta_polygons_v1 table and exact raster-aligned SVG vector overlays from real GeoPackage."""
     gpkg_path = Path(gpkg_path_str)
-    tif_path = Path(tif_path_str)
+    tif_path = Path(tif_path_str) if tif_path_str else None
 
     delta_polygons: list[dict[str, Any]] = []
     if gpkg_path.exists():
@@ -270,7 +274,7 @@ def _extract_pilot_gpkg_details(gpkg_path_str: str, tif_path_str: str) -> dict[s
         "prodes": [],
         "delta_v1": [],
     }
-    if gpkg_path.exists() and tif_path.exists():
+    if gpkg_path.exists() and tif_path is not None and tif_path.exists():
         with rasterio.open(tif_path) as ds:
             w = float(ds.width)
             h = float(ds.height)
@@ -418,6 +422,20 @@ def create_app(
             "post_nicfi_notice": metrics.get("post_nicfi_notice", POST_NICFI_NOTICE),
             "count": len(pilots),
             "pilots": pilots,
+            "benchmark_6_biomas": metrics.get("benchmark_6_biomas"),
+            "cloudy_sar_validation": metrics.get("cloudy_sar_validation"),
+        }
+
+    @application.get("/api/v1/benchmark", tags=["pilots"])
+    def get_benchmark(request: Request) -> dict[str, Any]:
+        p_root: Path = request.app.state.pilot_root
+        metrics = _load_metrics(p_root)
+        return {
+            "project": metrics.get("project", "OpenDelta-VHR"),
+            "license": metrics.get("license", "GPL-3.0-or-later"),
+            "cutoff_date": metrics.get("cutoff_date", CutoffPreset.CMN_5303.value),
+            "benchmark_6_biomas": metrics.get("benchmark_6_biomas"),
+            "cloudy_sar_validation": metrics.get("cloudy_sar_validation"),
         }
 
     @application.get("/api/v1/pilots/{pilot_id}", tags=["pilots"])
@@ -429,8 +447,9 @@ def create_app(
         enriched = _enrich_pilot(raw_pilot, p_root)
 
         gpkg_path = p_root / raw_pilot["deltapack"]["gpkg_path"]
-        tif_path = p_root / raw_pilot["artifacts"]["coreg_vhr_tif"]
-        gpkg_details = _extract_pilot_gpkg_details(str(gpkg_path), str(tif_path))
+        raw_tif = raw_pilot.get("artifacts", {}).get("coreg_vhr_tif")
+        tif_path_str = str(p_root / raw_tif) if raw_tif else ""
+        gpkg_details = _extract_pilot_gpkg_details(str(gpkg_path), tif_path_str)
 
         cod_imovel = raw_pilot["property"]["cod_imovel"]
         chain_valid, all_entries = _read_hitl_entries(log_path)
