@@ -5,12 +5,14 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-1E40AF.svg)](pyproject.toml)
 [![Tests: 23 passing](https://img.shields.io/badge/pytest-23_passing-166534.svg)](tests/)
 [![UN DPGA Aligned](https://img.shields.io/badge/UN_DPGA-9_Indicadores-0F766E.svg)](submissao/fontes_e_checklist.md)
+[![Demo ao vivo](https://img.shields.io/badge/Demo_24%2F7-opendelta.contardi.dev-166534.svg)](https://opendelta.contardi.dev/)
 
 **Motor aberto, soberano pós-NICFI e auditável para atualização incremental de bases de referência geoespaciais do CAR em 2 metros (`CBERS-4A WPM L4` + `Sentinel-2 L2A` + `Sentinel-1 RTC SAR` + `PyQGIS HITL`).**
 
 - **Programa:** InovaCAR — Edital Enap nº 299/2026 · **Desafio 2** (*Agilizando a atualização das bases de referência geoespaciais do CAR* · 2ª inscrição independente nos termos da **Cláusula 4.4**, 100% separada em desafio, arquitetura, motor, repositório e entregáveis)
 - **Licença & Bem Público Digital:** [`GPL-3.0-or-later`](LICENSE) *(alinhado à **Cláusula 12 · §§12.1 e 12.5**, ao Briefing Oficial, a `Rural-Environmental-Registry/geo-dataset-readiness` e aos 9 indicadores **UN DPGA**)*
 - **Repositório Público Oficial:** [https://github.com/urielcontardi/opendelta-vhr](https://github.com/urielcontardi/opendelta-vhr)
+- **Demo ao Vivo (24/7 · Oracle Cloud Always Free `sa-saopaulo-1`):** [https://opendelta.contardi.dev/](https://opendelta.contardi.dev/) *(6 biomas reais, slider `CBERS-4A 2m × Sentinel-1 SAR`, Benchmark 6 Biomas & SAR >70%, Fila HITL SHA-256 e Dossiês 2m)*
 - **Zero Lock-In & Rigor Científico:** proibido Google Earth Engine / AlphaEarth, proibido `SEN2SR` (pixels sintéticos em evidência PEC-PCD), proibido `FABDEM` (`CC BY-NC-SA`), proibido `OmniCloudMask V1` (`CC BY-NC`) e zero decisão jurídica automatizada por OCR.
 
 ---
@@ -102,9 +104,9 @@ No QGIS, ative **OpenDelta-VHR HITL Reviewer**, carregue qualquer `deltapack_*_v
 
 ---
 
-## 5. Web Workbench `:8502`, Vídeos Finais 1080p e Higiene de Submissão
+## 5. Web Workbench Ao Vivo 24/7 (`opendelta.contardi.dev`), Vídeos Finais 1080p e Higiene de Submissão
 
-- **Web Workbench (`http://127.0.0.1:8502/`):** interface editorial **Cartographic Monochrome** (skill `frontend-design`) com seletor dos **6 biomas reais** e 4 módulos: **Comparador 2 m** (slider interativo S2/CBERS-4A/SAR + vetores SVG + bloco **Benchmark 6 Biomas · Matriz de Confusão PRODES & Ensaio SAR Nuvem >70%**), **Fila HITL** (cadeia SHA-256 append-only ao vivo, zero OCR), **Dossiê 2 m & Escala** (HTML/PDF + `.gpkg`) e **BYO-Key & DPG Global** (`cutoff_date` configurável + fontes bloqueadas). Validado via Playwright em desktop (`1440×900` / `1920×1080`) e mobile (`390×844`) com 0 erros de console/página/HTTP e 0 px de overflow.
+- **Web Workbench Público 24/7 ([https://opendelta.contardi.dev/](https://opendelta.contardi.dev/) · Oracle Cloud Always Free `sa-saopaulo-1` · espelho local `:8502`):** interface editorial **Cartographic Monochrome** (skill `frontend-design`) com seletor dos **6 biomas reais** e 4 módulos: **Comparador 2 m** (slider interativo `CBERS-4A 2m × Sentinel-1 SAR` + `Sentinel-2 L2A` + vetores SVG + bloco **Benchmark 6 Biomas · Matriz de Confusão PRODES & Ensaio SAR Nuvem >70%**), **Fila HITL** (cadeia SHA-256 append-only ao vivo, zero OCR), **Dossiê 2 m & Escala** (HTML/PDF + `.gpkg`) e **BYO-Key & DPG Global** (`cutoff_date` configurável + fontes bloqueadas). Validado via Playwright em desktop (`1440×900` / `1920×1080`) e mobile (`390×844`) com 0 erros de console/página/HTTP e 0 px de overflow.
 - **Vídeos Oficiais 1080p (`1920×1080`, 30 fps, H.264/AAC 48 kHz estéreo, 0% repetição, ignorados no Git `> 5 MB`):**
   - **Pitch Executivo:** `submissao/OpenDelta-VHR_Pitch_Final_3min.mp4` — `161,69 s` (`2m41,7s`), `14,88 MiB`, SHA-256 `542a84f6cc31903a4212d243f5bd9b9a3bd50905f8ab7ebf2c8a3c4736380608`.
   - **Protótipo ao Vivo:** `submissao/OpenDelta-VHR_Prototipo_Final_3min.mp4` — `159,08 s` (`2m39,1s`, `91,3%` tela `:8502`), `30,99 MiB`, SHA-256 `fad219fbd1cfbeed9f3184b9cf8052b5a32aae60746386e2a4835788a7f92afc`.
