@@ -34,8 +34,9 @@ def _reproject_geom(geom: Any, transformer: Transformer) -> Any:
 from opendelta_vhr.config import OpenDeltaConfig
 from opendelta_vhr.coregister import CoregistrationResult
 
-# SIRGAS 2000 / Brazil Polyconic / Equal Area (EPSG:5880) for exact hectare measurement across Brazil
-EQUAL_AREA_CRS = "EPSG:5880"
+# WGS 84 / NSIDC EASE-Grid 2.0 Global (EPSG:6933) for true equal-area hectare measurement
+# across Brazil and global UN DPGA replication
+EQUAL_AREA_CRS = "EPSG:6933"
 
 
 def _compute_sha256_bytes(payload: bytes) -> str:
@@ -94,7 +95,7 @@ def build_frozen_v0_baseline(
 
 
 def geometry_area_ha(geom_wgs84: Any) -> float:
-    """Measure area in hectares using SIRGAS 2000 / Brazil Equal Area (EPSG:5880)."""
+    """Measure area in hectares using WGS 84 / NSIDC EASE-Grid 2.0 Global Equal Area (EPSG:6933)."""
     if geom_wgs84 is None or geom_wgs84.is_empty:
         return 0.0
     transformer = Transformer.from_crs("EPSG:4326", EQUAL_AREA_CRS, always_xy=True)

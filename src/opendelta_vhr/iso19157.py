@@ -4,7 +4,10 @@
 Designed to align with the Rural-Environmental-Registry/geo-dataset-readiness quality model:
 - Completeness (attribute & optical coverage completeness)
 - Logical Consistency (OGC validity, overlaps, slivers, CRS, SICAR AD domain consistency)
-- Positional Accuracy (real sub-pixel coregistration RMSE & PEC-PCD per scale)
+- Positional Accuracy (sub-pixel coregistration RMSE/CE90 measuring relative positional
+  adherence to the Sentinel-2 L2A reference frame under ET-CQDG / PEC-PCD thresholds;
+  absolute ET-CQDG 1:10.000 certification requires GNSS/IBGE RBMC ground control points
+  during state OEMA homologation)
 - Thematic & Temporal Quality (spectral uncertainty, cloud/SAR fallback transparency)
 """
 
@@ -64,7 +67,7 @@ class ISO19157Report:
     invalid_domain_classes: list[str] = field(default_factory=list)
     crs_epsg: int | None = 4326
 
-    # 3. Positional accuracy (PEC-PCD ET-CQDG)
+    # 3. Positional accuracy (PEC-PCD ET-CQDG — relative adherence to Sentinel-2 L2A reference)
     coreg_rmse_radial_m: float | None = None
     coreg_ce90_m: float | None = None
     pec_pcd_10k: str = "Não avaliado"
@@ -72,6 +75,12 @@ class ISO19157Report:
     pec_pcd_50k: str = "Não avaliado"
     best_achieved_pec: str = "Não avaliado"
     coreg_rejected: bool = False
+    positional_accuracy_scope: str = "aderencia_relativa_sentinel2_l2a"
+    positional_certification_note: str = (
+        "RMSE/CE90 e PEC-PCD medem aderência posicional relativa ao referencial Sentinel-2 L2A "
+        "(consistência multitemporal); a certificação cartográfica absoluta ET-CQDG 1:10.000 "
+        "requer pontos de controle GNSS/IBGE (RBMC) na etapa de homologação estadual (OEMA)."
+    )
 
     # 4. Thematic & temporal transparency
     optical_status: str = "optico_vhr_disponivel"
@@ -251,7 +260,11 @@ def validate_deltapack_iso19157(
         seal = "APROVADO_PARA_FILA_HITL"
 
     if not findings:
-        findings.append("Todos os critérios ISO 19157 (completude, topologia, domínio SICAR AD e PEC-PCD) conformes.")
+        findings.append(
+            "Todos os critérios ISO 19157 (completude, topologia, domínio SICAR AD e aderência posicional "
+            "relativa PEC-PCD ao referencial Sentinel-2 L2A) conformes; certificação cartográfica absoluta "
+            "ET-CQDG 1:10.000 requer pontos de controle GNSS/IBGE (RBMC) na etapa de homologação estadual (OEMA)."
+        )
 
     return ISO19157Report(
         cod_imovel=cod_imovel,

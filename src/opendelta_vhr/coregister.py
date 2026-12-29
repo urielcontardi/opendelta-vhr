@@ -2,8 +2,12 @@
 """Sub-pixel phase-correlation coregistration (AROSICS mathematical principle) & PEC-PCD (ET-CQDG) audit.
 
 Uses FFT phase correlation with Hanning windowing, sub-pixel parabolic peak refinement,
-and multi-tile local tie-point residual analysis to measure real planimetric RMSE and
-classify each scene honestly under Brazil's ET-CQDG / PEC-PCD standard.
+and multi-tile local tie-point residual analysis to measure real planimetric RMSE/CE90
+as relative positional adherence to the Sentinel-2 L2A reference frame (multitemporal
+consistency under Brazil's ET-CQDG / PEC-PCD thresholds).
+
+Absolute cartographic certification at ET-CQDG 1:10.000 requires GNSS/IBGE (RBMC)
+ground control points during state OEMA homologation.
 
 NEVER fabricates synthetic pixels (no SEN2SR) and NEVER claims Class A 1:10.000 without proof.
 """
@@ -50,7 +54,7 @@ PEC_PCD_PLANIMETRIC_TABLE: dict[str, dict[str, tuple[float, float]]] = {
 
 @dataclass
 class CoregistrationResult:
-    """Measured sub-pixel coregistration shift, RMSE, and honest PEC-PCD classification."""
+    """Measured sub-pixel coregistration shift, relative RMSE/CE90 vs Sentinel-2 L2A, and PEC-PCD class."""
 
     shift_x_m: float
     shift_y_m: float
@@ -71,13 +75,24 @@ class CoregistrationResult:
     rejected_flag: bool
     rejection_reason: str | None = None
     method: str = "FFT-PhaseCorrelation-MultiTile (princípio AROSICS)"
+    positional_reference: str = "Sentinel-2 L2A (aderência posicional relativa / consistência multitemporal)"
+    absolute_certification_note: str = (
+        "RMSE/CE90 mede aderência posicional relativa ao referencial Sentinel-2 L2A "
+        "(consistência multitemporal PEC-PCD). A certificação cartográfica absoluta "
+        "ET-CQDG 1:10.000 requer pontos de controle GNSS/IBGE (RBMC) na homologação estadual (OEMA)."
+    )
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
 def classify_pec_pcd_scale(rmse_radial_m: float, ce90_m: float, scale: str) -> str:
-    """Classify planimetric accuracy at a given ET-CQDG scale ('A', 'B', 'C', 'D', or 'NAO_CONFORME')."""
+    """Classify relative planimetric adherence vs Sentinel-2 L2A at a given ET-CQDG scale.
+
+    Returns 'Classe A/B/C/D (<scale>)' or 'Não conforme (<scale>)'. Note that absolute
+    ET-CQDG 1:10.000 cartographic certification requires GNSS/IBGE (RBMC) ground control
+    points during state OEMA homologation.
+    """
     if not np.isfinite(rmse_radial_m) or not np.isfinite(ce90_m):
         return "NAO_CONFORME"
     thresholds = PEC_PCD_PLANIMETRIC_TABLE[scale]

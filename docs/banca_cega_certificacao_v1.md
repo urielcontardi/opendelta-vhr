@@ -34,7 +34,7 @@
 | Escopo | Fase 1 (Top 10 / Aprovação) | Top 3 Demoday | 1º Lugar Geral |
 |---|---:|---:|---:|
 | **`OpenDelta-VHR` (Desafio 2 — isolado)** | **`85–92%`** | **`55–68%`** | **`28–38%`** |
-| **Dupla `CAR-ZeroLoad` (D3) + `OpenDelta-VHR` (D2)** | **`95–98%`** *(≥ 1 no Top 10)* | **`75–85%`** *(≥ 1 no Top 3)* | **`45–58%`** *(≥ 1 em 1º Lugar)* |
+| **Dupla `Claraterra` (D3) + `OpenDelta-VHR` (D2)** | **`95–98%`** *(≥ 1 no Top 10)* | **`75–85%`** *(≥ 1 no Top 3)* | **`45–58%`** *(≥ 1 em 1º Lugar)* |
 
 ---
 

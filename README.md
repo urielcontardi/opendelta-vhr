@@ -35,7 +35,7 @@ O programa gratuito **NICFI / PlanetScope** foi encerrado em **janeiro de 2025**
    - `base_ref_v0_immutable` (intacta),
    - `delta_polygons_v1` (apenas os polígonos alterados pós-`cutoff_date`),
    - `base_ref_v1_candidate` (`(v0 \ delta) ∪ delta`, sem sobreposições nem slivers, marcado `pendente_revisao_humana`).
-3. **Validador ISO 19157:2013 + PEC-PCD (ET-CQDG):** audita completude, validade OGC, sobreposições, slivers, conservação de área, domínio `SICAR AD` e **RMSE / CE90 / classe PEC-PCD real por cena** (nunca promete Classe A 1:10.000 sem comprovação). Compatível com o modelo conceitual de `Rural-Environmental-Registry/geo-dataset-readiness`.
+3. **Validador ISO 19157:2013 + PEC-PCD (ET-CQDG):** audita completude, validade OGC, sobreposições, slivers, conservação de área em projeção equivalente global **`EPSG:6933`** (*WGS 84 / NSIDC EASE-Grid 2.0 Global*), domínio `SICAR AD` e **RMSE / CE90 / classe PEC-PCD relativa ao referencial `Sentinel-2 L2A`** (consistência multitemporal, sem jamais prometer Classe A 1:10.000 sem comprovação; a certificação cartográfica absoluta ET-CQDG 1:10.000 requer pontos de controle **GNSS/IBGE — RBMC** na etapa de homologação estadual pela OEMA). Compatível com o modelo conceitual de `Rural-Environmental-Registry/geo-dataset-readiness`.
 4. **Dossiê Visual 2m + Plugin PyQGIS HITL (`opendelta_hitl`):** gera dossiê HTML autocontido com recortes reais de satélite lado a lado e entrega o DeltaPack + GeoTIFF 2m corregistrado para revisão humana no QGIS com trilha de auditoria encadeada por SHA-256 (`hitl_audit_log.jsonl`) e **zero decisão jurídica automatizada por OCR**.
 
 ---
@@ -54,12 +54,14 @@ Executado ao vivo via `scripts/run_pilot_2m.py` sobre **2 imóveis CAR reais** c
 | **VHR Real `CBERS-4A WPM L4 (2 m)`** | `CBERS4A_WPM_PCA_RGB321_20260903_204_129` (`L4-PCA-FUSED`) + `CBERS_4A_WPM_20261009_203_129_L4` | `CBERS4A_WPM_PCA_RGB321_20261031_211_116` (`L4-PCA-FUSED`) + `CBERS_4A_WPM_20261031_211_116_L4` |
 | **Fallback `Sentinel-1 RTC SAR`** | Não necessário (céu limpo) | `S1D_IW_RTCH_1SDV_20260729_003886_007049_3923` (`VV=-7,42 dB`, `VH=-13,51 dB`) |
 | **Corregistro Sub-Pixel (ΔX / ΔY)** | `-0,06 m` / `-1,41 m` (`8/9` tie-points · conf. `1,00`) | `+0,12 m` / `+9,24 m` (`9/9` tie-points · conf. `1,00`) |
-| **RMSE Radial / CE90 / PEC-PCD Real** | **`2,99 m` / `4,53 m` · `Classe B (1:10.000)` · `Classe A (1:25.000)`** | **`2,17 m` / `3,29 m` · `Classe B (1:10.000)` · `Classe A (1:25.000)`** |
-| **Delta Espectral `v1` Detectado** | **`153,27 ha`** (`4` pol. — 97,7% aderência ao PRODES) | **`279,53 ha`** (`3` pol. — captura abertura total pós-2019) |
+| **RMSE Radial / CE90 / PEC-PCD Relativa (`S2 L2A`)** | **`2,99 m` / `4,53 m` · `Classe B (1:10.000)` · `Classe A (1:25.000)` *(relativa ao S2 L2A)*** | **`2,17 m` / `3,29 m` · `Classe B (1:10.000)` · `Classe A (1:25.000)` *(relativa ao S2 L2A)*** |
+| **Delta Espectral `v1` Detectado** | **`153,27 ha`** (`4` pol. — 97,7% aderência ao PRODES) | **`279,53 ha`** (`3` pol. — inclui variação fenológica/pastagem sob `v0` envelope total; ver nota abaixo) |
 | **ISO 19157:2013 & Selo** | **`100,0/100` · `APROVADO_PARA_FILA_HITL`** (`0` inválidas, `0` overlaps) | **`100,0/100` · `APROVADO_COM_RESSALVA_NUVEM_SAR`** (`0` inválidas, `0` overlaps) |
 | **Dossiê Visual 2m** | `pilot_outputs/cerrado_ba_sao_desiderio/dossier_BA-2928901-5D6B5799F9B24475A042F72CC799EC03.html` | `pilot_outputs/amazonia_pa_moju/dossier_PA-1504703-23D241AE20B94580974CF584DC9D2EA3.html` |
 
 Índice consolidado dos dossiês: [`pilot_outputs/dossier_piloto.html`](pilot_outputs/dossier_piloto.html) · Métricas completas: [`pilot_outputs/pilot_metrics.json`](pilot_outputs/pilot_metrics.json).
+
+> **Nota metrológica e fenológica:** (1) Os valores de RMSE/CE90 (`2,99 m` BA / `2,17 m` PA) medem **aderência posicional relativa ao referencial `Sentinel-2 L2A`** (consistência multitemporal **PEC-PCD Classe B 1:10.000 / Classe A 1:25.000 relativa**); a **certificação cartográfica absoluta ET-CQDG 1:10.000** requer pontos de controle **GNSS/IBGE (RBMC)** na etapa de homologação estadual (OEMA). (2) Em Moju/PA (onde o `v0` de teste usa o envelope total do imóvel), a diferença entre o delta espectral (`279,53 ha`, julho vs. outubro seco) e o PRODES (`159,33 ha`) inclui variação fenológica/pastagem já aberta dentro do perímetro — evidenciando o ganho da máscara multi-classe `v0` estadual (vegetação nativa vs. área consolidada) em produção e motivando a matriz de confusão completa (`Precision/Recall/F1/IoU` em 50 cenas nos 6 biomas + cena amazônica `> 70%` nuvem para `Δγ0` SAR bitemporal) na Fase 2. (3) O cálculo métrico de área usa a projeção global equivalente em área **`EPSG:6933`** (*WGS 84 / NSIDC EASE-Grid 2.0 Global*), assegurando exatidão em hectares no Brasil e replicação global UN DPGA.
 
 ---
 
