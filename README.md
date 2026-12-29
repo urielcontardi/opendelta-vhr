@@ -1,75 +1,58 @@
+<div align="center">
+
 # OpenDelta-VHR
 
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-166534.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-1E40AF.svg)](pyproject.toml)
-[![Demo](https://img.shields.io/badge/Demo-opendelta.contardi.dev-166534.svg)](https://opendelta.contardi.dev/)
+**Compare imagens gratuitas de satélite em 2 metros e radar para atualizar mapas do CAR — preservando intacta a base original de 2008.**
 
-Motor aberto para atualização incremental de bases geoespaciais do CAR em 2 metros (`CBERS-4A WPM L4`, `Sentinel-2 L2A` e `Sentinel-1 RTC SAR`). Compara imagens reais de satélite, recorta apenas o que mudou após a data de corte e preserva a referência original de 2008 (`v0`) sem reescrever análises homologadas.
+**[Abrir Demo ao Vivo](https://opendelta.contardi.dev/)** · **[Guia Técnico & Instalação](docs/TECHNICAL.md)** · **[Plugin QGIS](docs/TECHNICAL.md#plugin-qgis-opendelta_hitl)** · [`GPL-3.0-or-later`](LICENSE)
 
-Demo ao vivo: **[https://opendelta.contardi.dev/](https://opendelta.contardi.dev/)**
+<a href="https://opendelta.contardi.dev/">
+  <img src="docs/assets/opendelta-hero.png" alt="OpenDelta-VHR — Comparador visual 2 metros no piloto Cerrado (São Desidério/BA) com antes e depois, limites do imóvel e resumo da mudança" width="100%" />
+</a>
 
-## Para quem serve
+<sub><em>Comparador ao vivo em São Desidério/BA: triagem de 2019 (10 m) lado a lado com imagem real gratuita de 2026 em 2 metros, contornos alinhados e resumo pronto para revisão.</em></sub>
 
-Feito para analistas ambientais de órgãos estaduais (OEMAs), equipes de geoprocessamento e auditores que precisam revisar alterações de cobertura do solo em alta resolução após o encerramento do programa NICFI/PlanetScope — entregando relatórios visuais em 2 m, GeoPackages prontos para QGIS e uma trilha de decisão humana auditável.
+</div>
 
-## Como funciona
+---
 
-1. **Triagem contínua (`Sentinel-2 L2A · 10 m`):** compara a imagem pré-corte (ex.: `31/07/2019` ou `31/12/2020`, configurável) com a cena recente usando `ΔNDVI`/`ΔNBR` e máscara de nuvens `SCL` para isolar apenas áreas candidatas.
-2. **Evidência real em 2 metros (`CBERS-4A WPM L4`):** busca cenas ortorretificadas (`L4`) do INPE, realinha sub-pixel sobre a âncora Sentinel-2 via correlação de fase FFT multi-tile e mede o erro relativo (`RMSE`/`CE90`).
-3. **Fallback sob nuvens (`Sentinel-1 RTC SAR`):** quando a cena óptica está bloqueada por nuvens persistentes, impede a geração de polígonos ópticos e usa radar banda-C (`Δγ0 VV/VH`) para triagem estrutural.
-4. **Atualização incremental e revisão humana (`v0 → v1`):** congela a base original `v0` com hash `SHA-256`, gera um `DeltaPack` (`.gpkg`, `.parquet` e relatório HTML/PDF) validado em ISO 19157 e registra pareceres humanos na interface web ou no plugin QGIS em log encadeado por `SHA-256`.
+## O que resolve na prática
 
-Para órgãos com licenças próprias (Planet TFO, Brasil M.A.I.S./SCCON ou ortofotos estaduais), o conector `BYO-Key` (`STAC`, `COG` ou `TMS`) injeta fontes externas por variável de ambiente sem alterar o núcleo `GPL-3.0`.
+- **Imagens reais em 2 metros sem assinatura comercial:** substitui programas pagos ou encerrados por cenas públicas e gratuitas do satélite CBERS-4A, realinhadas automaticamente sobre a imagem anterior para conferência visual nítida.
+- **Radar que atravessa nuvens persistentes:** quando o céu está fechado na Amazônia ou em épocas chuvosas, o sistema bloqueia alertas duvidosos e exibe o radar para apontar mudanças reais sob a cobertura de nuvens.
+- **Atualiza só o que mudou, sem apagar 2008:** recorta apenas as novas alterações após a data de corte e mantém intacto o mapa original de referência, evitando refazer análises já aprovadas.
+- **Decisão sempre humana e auditável:** entrega relatório pronto para imprimir, mapa editável no QGIS e histórico protegido por assinatura digital — sem decisões jurídicas automatizadas.
 
-## Quick Start
+---
 
-Requer Python 3.11+ e [`uv`](https://docs.astral.sh/uv/):
+## Radar sob nuvem e revisão humana
 
-```bash
-# 1. Instalar dependências
-uv sync --extra dev
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://opendelta.contardi.dev/"><img src="docs/assets/opendelta-sar.png" alt="Modo Radar sob nuvem na Amazônia (Moju/PA) comparando imagem óptica 2 metros com radar Sentinel-1" width="100%" /></a><br />
+      <strong>Radar sob nuvem (Amazônia · Moju/PA)</strong><br />
+      <sub>Compara a cena óptica em 2 m com o radar Sentinel-1 para revelar alterações mesmo sob cobertura persistente de nuvens.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://opendelta.contardi.dev/"><img src="docs/assets/opendelta-revisao.png" alt="Tela de Revisão e Parecer humano com histórico auditável e assinatura digital" width="100%" /></a><br />
+      <strong>Revisão humana e trilha auditável</strong><br />
+      <sub>Analistas confirmam, rejeitam ou vinculam protocolos estaduais a cada área detectada, gravando cada parecer em histórico verificável.</sub>
+    </td>
+  </tr>
+</table>
 
-# 2. Subir o comparador web e API local (http://127.0.0.1:8502)
-uv run uvicorn opendelta_vhr.api.main:app --host 127.0.0.1 --port 8502
+---
 
-# 3. Rodar a suíte de testes
-uv run pytest -q
+## Para equipes técnicas e OEMAs
 
-# 4. Consultar imagens STAC ao vivo para qualquer bounding box WGS84
-uv run opendelta-vhr probe-stac --bbox -45.2846 -12.9526 -45.2397 -12.9319 --cutoff-date 2019-07-31
+- **[Guia Técnico, Quick Start, Plugin QGIS e Benchmark nos 6 Biomas](docs/TECHNICAL.md)** — instalação local, API, conector para licenças próprias, plugin QGIS e resultados completos nos 6 biomas brasileiros.
+- **[Relatório Interativo dos Pilotos](pilot_outputs/dossier_piloto.html)** — dossiê visual consolidado dos 6 imóveis reais avaliados.
+- **[Documentação do Desafio](submissao/respostas_inscricao.md)** — arquitetura institucional, custos e respostas técnicas completas.
 
-# 5. Reproduzir o piloto real nos 6 biomas brasileiros + ensaio SAR sob nuvem
-uv run python scripts/run_pilot_2m.py
-```
-
-**Plugin QGIS (`opendelta_hitl`):** crie um link simbólico de `src/opendelta_vhr/qgis_plugin/opendelta_hitl` em `~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/opendelta_hitl` e ative **OpenDelta-VHR HITL Reviewer** no QGIS 3.28+ para abrir `deltapack_*_v1.gpkg`, carregar automaticamente o GeoTIFF 2 m corregistrado e gravar pareceres em `hitl_audit_log.jsonl`.
-
-## Validação nos 6 biomas brasileiros
-
-Piloto executado com `uv run python scripts/run_pilot_2m.py` sobre 6 imóveis CAR reais (1 por bioma) com alertas INPE PRODES pós-31/07/2019, avaliados em projeção equivalente global `EPSG:6933`:
-
-| Bioma · Município/UF | Área / PRODES / Δv1 | Precision / Recall | F1 / IoU | RMSE rel. (S2) · PEC-PCD | ISO 19157 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Cerrado** · São Desidério/BA | `499,6` / `156,9` / `151,6 ha` | `98,6%` / `95,2%` | `96,9%` / `93,9%` | `2,99 m` · Classe B 1:10k | `100/100` |
-| **Amazônia** · Moju/PA *(Radar)* | `350,0` / `111,4` / `278,5 ha` | `38,4%` / `95,9%` | `54,8%` / `37,7%` | `2,17 m` · Classe B 1:10k | `100/100` |
-| **Mata Atlântica** · Encruzilhada/BA | `379,9` / `204,6` / `194,8 ha` | `73,5%` / `70,0%` | `71,7%` / `55,9%` | `4,12 m` · Classe C 1:10k | `100/100` |
-| **Caatinga** · Santa Quitéria/CE | `387,9` / `197,0` / `200,5 ha` | `58,7%` / `59,8%` | `59,2%` / `42,1%` | `2,62 m` · Classe B 1:10k | `100/100` |
-| **Pantanal** · Corumbá/MS | `549,6` / `316,2` / `108,4 ha` | `85,8%` / `29,4%` | `43,8%` / `28,1%` | `2,21 m` · Classe B 1:10k | `100/100` |
-| **Pampa** · São Gabriel/RS | `456,5` / `178,5` / `254,3 ha` | `22,2%` / `31,7%` | `26,1%` / `15,0%` | `5,70 m` · Classe D 1:10k | `100/100` |
-| **Agregado (`N = 6`)** | `2.623,7` / `1.164,7` / `1.188,1 ha` | `56,1%` / `57,2%` | `56,7%` / `39,5%` | `3,30 m` (média rel. S2) | `6/6 · 100` |
-
-- **Alinhamento relativo vs. absoluto:** o `RMSE` (`2,17 m` a `5,70 m`, média `3,30 m`) mede consistência multitemporal relativa ao `Sentinel-2 L2A`; certificação cartográfica absoluta ET-CQDG 1:10.000 requer pontos de controle GNSS/IBGE (RBMC) na homologação estadual.
-- **Trava sob nuvens (Amazônia):** em cena real de Moju/PA com `91,3%` de nuvem (`100%` máscara `SCL` local), o motor bloqueou a geração óptica (`0` polígonos fabricados) e mediu queda estrutural bitemporal em `Sentinel-1A RTC` (`Δγ0 VH -1,93 dB`, `Δγ0 VV -2,05 dB` dentro do PRODES).
-- **Biomas abertos e sazonais:** em Pampa, Pantanal e pastagens sob `v0` de envelope total, a variação fenológica reduz a precisão bruta — reforçando o ganho da máscara estadual `v0` multi-classe (vegetação nativa vs. área consolidada) em produção.
-
-## Estrutura e documentação
-
-- `src/opendelta_vhr/` — motor STAC, corregistro FFT, cirurgia topológica `v0 → v1`, validador ISO 19157, benchmark PRODES/SAR, API FastAPI, SPA web e plugin PyQGIS (`qgis_plugin/opendelta_hitl/`).
-- `pilot_outputs/` — métricas reais (`pilot_metrics.json`), relatórios HTML em 2 m (`dossier_piloto.html`), PNGs e GeoPackages versionados dos 6 biomas.
-- `docs/` — certificação metrológica e notas técnicas ([`docs/banca_cega_certificacao_v1.md`](docs/banca_cega_certificacao_v1.md)).
-- `submissao/` — documentação institucional, TCO, checklist de fontes e respostas técnicas ([`submissao/respostas_inscricao.md`](submissao/respostas_inscricao.md), [`submissao/tco.md`](submissao/tco.md), [`submissao/fontes_e_checklist.md`](submissao/fontes_e_checklist.md)).
+---
 
 ## Licença
 
-Distribuído sob a licença [`GNU GPL-3.0-or-later`](LICENSE).
-Consulte o arquivo `LICENSE` para os termos completos de uso, modificação e redistribuição.
+Distribuído sob **GNU General Public License v3.0 ou posterior (`GPL-3.0-or-later`)**.
+Consulte [`LICENSE`](LICENSE) para os termos completos de uso, modificação e redistribuição.
