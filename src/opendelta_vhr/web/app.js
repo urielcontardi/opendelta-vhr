@@ -52,22 +52,128 @@
       .replace("Sao Gabriel", "São Gabriel");
   }
 
-  function shortLayerTitle(layer) {
-    const map = {
-      s2_anchor: "Sentinel-2 2019 (10m)",
-      s2_recent: "Sentinel-2 2026 (10m)",
-      cbers4a_2m: "CBERS-4A WPM L4 (2m)",
-      dndvi: "ΔNDVI Change-First",
-      sentinel1_sar: "Sentinel-1 RTC SAR",
-    };
-    return map[layer.key] || layer.label;
-  }
-
   function fmtBytes(bytes) {
     if (!bytes) return "—";
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function truncateCar(code) {
+    if (!code) return "—";
+    const s = String(code);
+    if (s.length <= 24) return s;
+    return `${s.slice(0, 16)}…${s.slice(-6)}`;
+  }
+
+  function shortBiomeName(bioma) {
+    if (!bioma) return "—";
+    return String(bioma).replace("Amazônia Legal", "Amazônia");
+  }
+
+  function pilotPillLabel(pilot) {
+    const prop = pilot.property || {};
+    const badges = pilot.summary_badges || {};
+    const biome = shortBiomeName(prop.bioma);
+    if (badges.sar_fallback_triggered) {
+      return `${biome} · ${prop.uf} · Radar`;
+    }
+    if (pilot.pilot_id === "cerrado_ba_sao_desiderio") {
+      return `${biome} · ${prop.uf} (${Math.round(prop.area_ha || 0)} ha)`;
+    }
+    return `${biome} · ${prop.uf}`;
+  }
+
+  function pilotMobileOptionLabel(pilot) {
+    const prop = pilot.property || {};
+    const badges = pilot.summary_badges || {};
+    const biome = shortBiomeName(prop.bioma);
+    const suffix = badges.sar_fallback_triggered
+      ? "Radar sob nuvem"
+      : `${Math.round(prop.area_ha || 0)} ha`;
+    return `${biome} · ${fmtCity(prop.municipio)}/${prop.uf} (${suffix})`;
+  }
+
+  function humanQualityStatus(detail) {
+    const seal = String(detail.iso19157?.quality_seal || "");
+    if (seal.includes("SAR") || detail.stac_scenes?.sar_fallback_triggered) {
+      return { text: "Nuvem alta · validado com radar", cls: "chip-amber" };
+    }
+    return { text: "Pronto para revisão", cls: "chip-forest" };
+  }
+
+  function humanHitlStatus(raw) {
+    const map = {
+      pendente_revisao_humana: { text: "Aguardando revisão", cls: "chip-neutral" },
+      APROVADO_HITL: { text: "Mudança confirmada", cls: "chip-forest" },
+      REJEITADO_HITL: { text: "Rejeitado", cls: "chip-alert" },
+      PROTOCOLO_ESTADUAL_ANEXADO: { text: "Protocolo vinculado", cls: "chip-amber" },
+    };
+    return map[raw] || { text: String(raw || "Aguardando revisão").replaceAll("_", " "), cls: "chip-neutral" };
+  }
+
+  function humanDecisionLabel(decision) {
+    const map = {
+      APROVAR_DELTA_V1: "Mudança confirmada",
+      REJEITAR_PEDIR_VHR: "Rejeitado (nova imagem)",
+      ANEXAR_PROTOCOLO_ESTADUAL: "Protocolo vinculado",
+    };
+    return map[decision] || decision;
+  }
+
+  function humanOpticalStatus(raw) {
+    if (raw === "pendente_janela_optica_vhr") {
+      return "Aguardando janela sem nuvem";
+    }
+    return String(raw || "—").replaceAll("_", " ");
+  }
+
+  function humanPecShort(raw) {
+    return String(raw || "—")
+      .replace(" (1:10.000)", " 1:10k")
+      .replace(" (1:25.000)", " 1:25k")
+      .replace(" (1:50.000)", " 1:50k");
+  }
+
+  function humanStampCopy(layer, side) {
+    const year = layer.acquisition_date ? String(layer.acquisition_date).slice(0, 4) : "";
+    const gsd = layer.nominal_gsd_m ? `${layer.nominal_gsd_m} m` : "";
+    const datePart = layer.acquisition_date || "";
+
+    if (layer.key === "s2_anchor") {
+      return {
+        title: `Antes · ${year || "2019"} (${gsd || "10 m"})`,
+        sub: `Sentinel-2 · ${datePart}`,
+      };
+    }
+    if (layer.key === "cbers4a_2m") {
+      return {
+        title: `${side === "left" ? "Óptico" : "Depois"} · ${year || "2026"} (2 m)`,
+        sub: `CBERS-4A WPM L4 · ${datePart}`,
+      };
+    }
+    if (layer.key === "sentinel1_sar") {
+      return {
+        title: `Radar · ${year || "2026"} (sob nuvem)`,
+        sub: `Sentinel-1 RTC SAR · ${datePart}`,
+      };
+    }
+    if (layer.key === "s2_recent") {
+      return {
+        title: `Recente · ${year || "2026"} (${gsd || "10 m"})`,
+        sub: `Sentinel-2 · ${datePart}`,
+      };
+    }
+    if (layer.key === "dndvi") {
+      return {
+        title: "Mapa de mudança (ΔNDVI)",
+        sub: `Triagem espectral · ${datePart}`,
+      };
+    }
+    return {
+      title: layer.label || "Imagem de satélite",
+      sub: datePart,
+    };
   }
 
   async function fetchJson(url, options) {
@@ -80,13 +186,23 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Navigation Tabs
+   * 3-Tab Navigation
    * ------------------------------------------------------------------------ */
   function initTabs() {
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         switchTab(btn.dataset.tab);
       });
+    });
+
+    $("btn-goto-review").addEventListener("click", () => {
+      switchTab("review");
+    });
+
+    $("btn-goto-biomes").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      switchTab("quality");
     });
   }
 
@@ -100,9 +216,8 @@
 
     const panelMap = {
       comparator: "panel-comparator",
-      hitl: "panel-hitl",
-      dossier: "panel-dossier",
-      byo: "panel-byo",
+      review: "panel-review",
+      quality: "panel-quality",
     };
     Object.entries(panelMap).forEach(([key, panelId]) => {
       const panel = $(panelId);
@@ -111,27 +226,26 @@
       panel.classList.toggle("is-active", isActive);
     });
 
-    const strip = $("pilot-strip");
-    strip.hidden = tabName === "byo";
     window.scrollTo({ top: 0, behavior: "instant" });
 
-    if (tabName === "hitl") {
+    if (tabName === "review") {
       refreshHitlLog();
     }
-    if (tabName === "dossier" && state.activePilotDetail) {
-      renderDossierTab(state.activePilotDetail);
+    if (tabName === "quality" && state.activePilotDetail) {
+      renderQualityDossier(state.activePilotDetail);
     }
   }
 
   /* ------------------------------------------------------------------------
-   * Pilot Loading & Switcher
+   * Step 1: Pilot Loading & Switcher (Desktop 1-Row Pills + Mobile Select)
    * ------------------------------------------------------------------------ */
   async function loadPilots() {
     const data = await fetchJson("/api/v1/pilots");
     state.pilots = data.pilots || [];
     state.benchmark = data.benchmark_6_biomas || null;
     state.cloudySar = data.cloudy_sar_validation || null;
-    $("post-nicfi-caption").textContent = data.post_nicfi_notice || "";
+    $("post-nicfi-caption").textContent =
+      "Sem depender de programas comerciais encerrados: quatro camadas abertas de triagem, evidência em 2 m, radar sob nuvem e integração opcional.";
 
     renderPilotSwitcher();
     renderBenchmarkSection();
@@ -144,17 +258,8 @@
     const container = $("pilot-switcher");
     container.innerHTML = state.pilots
       .map((p) => {
-        const prop = p.property;
-        const badges = p.summary_badges || {};
-        const coreg = p.coregistration || {};
-        const isSar = Boolean(badges.sar_fallback_triggered);
-        const f1Text = badges.prodes_f1_pct !== null && badges.prodes_f1_pct !== undefined
-          ? `F1 ${fmtNum(badges.prodes_f1_pct, 1)}%`
-          : `PRODES ${fmtNum(badges.prodes_adherence_pct, 1)}%`;
-        const highlight = isSar
-          ? `${fmtCity(prop.municipio)}/${prop.uf} · +${fmtNum(coreg.shift_y_m, 2)} m · SAR`
-          : `${fmtCity(prop.municipio)}/${prop.uf} · ${fmtNum(prop.area_ha, 0)} ha · ${f1Text}`;
         const isActive = p.pilot_id === state.activePilotId;
+        const isSar = Boolean(p.summary_badges?.sar_fallback_triggered);
         return `
           <button
             type="button"
@@ -162,11 +267,8 @@
             data-pilot-id="${esc(p.pilot_id)}"
             aria-pressed="${isActive ? "true" : "false"}"
           >
-            <div class="pilot-pill-top">
-              <span class="pilot-pill-name">${esc(prop.bioma)} (${esc(prop.uf)})</span>
-              <span class="chip ${isSar ? "chip-amber" : "chip-forest"} mono">ISO ${fmtNum(badges.iso_score, 0)}</span>
-            </div>
-            <span class="pilot-pill-meta">${esc(highlight)}</span>
+            ${isSar ? '<span class="pilot-pill-dot" aria-hidden="true"></span>' : ""}
+            <span>${esc(pilotPillLabel(p))}</span>
           </button>
         `;
       })
@@ -177,55 +279,52 @@
         selectPilot(btn.dataset.pilotId);
       });
     });
+
+    const mobileSel = $("pilot-select-mobile");
+    mobileSel.innerHTML = state.pilots
+      .map((p) => `<option value="${esc(p.pilot_id)}">${esc(pilotMobileOptionLabel(p))}</option>`)
+      .join("");
+    if (state.activePilotId) {
+      mobileSel.value = state.activePilotId;
+    }
   }
 
-  async function selectPilot(pilotId) {
+  async function selectPilot(pilotId, options = {}) {
     state.activePilotId = pilotId;
     renderPilotSwitcher();
 
     const detail = await fetchJson(`/api/v1/pilots/${encodeURIComponent(pilotId)}`);
     state.activePilotDetail = detail;
 
-    // Default comparator pair: Sentinel-2 2019 Anchor vs CBERS-4A 2m Real
     const availableKeys = detail.layers.map((l) => l.key);
-    state.leftLayerKey = availableKeys.includes("s2_anchor") ? "s2_anchor" : availableKeys[0];
-    state.rightLayerKey = availableKeys.includes("cbers4a_2m")
-      ? "cbers4a_2m"
-      : availableKeys[availableKeys.length - 1];
+    if (options.mode === "radar" && availableKeys.includes("sentinel1_sar")) {
+      state.leftLayerKey = availableKeys.includes("cbers4a_2m") ? "cbers4a_2m" : availableKeys[0];
+      state.rightLayerKey = "sentinel1_sar";
+    } else {
+      state.leftLayerKey = availableKeys.includes("s2_anchor") ? "s2_anchor" : availableKeys[0];
+      state.rightLayerKey = availableKeys.includes("cbers4a_2m")
+        ? "cbers4a_2m"
+        : availableKeys[availableKeys.length - 1];
+    }
 
-    // Default analyst matricula per state
     const analystInput = $("hitl-analyst-id");
     if (analystInput && (!analystInput.value || analystInput.value.startsWith("OEMA-"))) {
       analystInput.value = `OEMA-${detail.property.uf}-LUANA-1042`;
     }
 
-    renderPilotMetaStrip(detail);
     renderComparator(detail);
-    renderTelemetryCards(detail);
+    renderSummaryPanel(detail);
+    renderTechnicalDetails(detail);
     renderBenchmarkSection();
     renderHitlPolygons(detail);
-    if (state.activeTab === "dossier") {
-      renderDossierTab(detail);
+    if (state.activeTab === "quality") {
+      renderQualityDossier(detail);
     }
     await refreshHitlLog();
   }
 
-  function renderPilotMetaStrip(detail) {
-    const prop = detail.property;
-    const bbox = prop.bbox_wgs84 || [];
-    const bboxStr =
-      bbox.length === 4
-        ? `${bbox[0].toFixed(4)}, ${bbox[1].toFixed(4)} → ${bbox[2].toFixed(4)}, ${bbox[3].toFixed(4)}`
-        : "—";
-    $("pilot-meta-strip").innerHTML = `
-      <span>Imóvel CAR · Status <strong>${esc(prop.status_imovel)}</strong> · ${fmtNum(prop.m_fiscal, 2)} MF</span>
-      <strong class="mono">${esc(prop.cod_imovel)}</strong>
-      <span class="mono">WGS84: ${esc(bboxStr)}</span>
-    `;
-  }
-
   /* ------------------------------------------------------------------------
-   * Tab 1: Interactive 2m Split-Curtain Comparator & Vector Overlays
+   * Step 2: Interactive 2m Split-Curtain Comparator & Vector Overlays
    * ------------------------------------------------------------------------ */
   function renderComparator(detail) {
     const leftSel = $("select-left-layer");
@@ -239,26 +338,52 @@
     leftSel.value = state.leftLayerKey;
     rightSel.value = state.rightLayerKey;
 
-    // Set exact aspect ratio matching the pilot's real raster grid
-    const ratio = detail.vector_overlays?.aspect_ratio || 1.75;
+    const ratio = detail.vector_overlays?.aspect_ratio || 1.78;
     $("compare-frame").style.aspectRatio = `${ratio} / 1`;
 
-    renderPresets(detail);
+    updateModeButtons(detail);
+    renderAdvancedPresets(detail);
     updateComparatorImages(detail);
     renderVectorOverlays(detail);
     applySplitPosition(state.splitPct);
   }
 
-  function renderPresets(detail) {
+  function updateModeButtons(detail) {
+    const keys = new Set((detail?.layers || []).map((l) => l.key));
+    const hasSar = keys.has("sentinel1_sar");
+    const optBtn = $("btn-mode-optical");
+    const radarBtn = $("btn-mode-radar");
+
+    const isOpticalMode = state.leftLayerKey === "s2_anchor" && state.rightLayerKey === "cbers4a_2m";
+    const isRadarMode = hasSar && state.rightLayerKey === "sentinel1_sar";
+
+    optBtn.classList.toggle("is-active", isOpticalMode);
+    optBtn.setAttribute("aria-pressed", isOpticalMode ? "true" : "false");
+
+    if (hasSar) {
+      radarBtn.textContent = "Radar sob nuvem";
+      radarBtn.classList.remove("is-radar-cta");
+      radarBtn.classList.toggle("is-active", isRadarMode);
+      radarBtn.setAttribute("aria-pressed", isRadarMode ? "true" : "false");
+    } else {
+      radarBtn.innerHTML =
+        '<span class="label-full">Ver exemplo com radar (Amazônia · PA)</span><span class="label-short">Radar (Amazônia · PA)</span>';
+      radarBtn.classList.remove("is-active");
+      radarBtn.classList.add("is-radar-cta");
+      radarBtn.setAttribute("aria-pressed", "false");
+    }
+  }
+
+  function renderAdvancedPresets(detail) {
     const keys = new Set(detail.layers.map((l) => l.key));
     const presets = [
-      { label: "S2 2019 × CBERS-4A 2m", left: "s2_anchor", right: "cbers4a_2m" },
-      { label: "S2 2026 × CBERS-4A 2m", left: "s2_recent", right: "cbers4a_2m" },
-      { label: "ΔNDVI × CBERS-4A 2m", left: "dndvi", right: "cbers4a_2m" },
+      { label: "Antes 2019 × Óptico 2 m", left: "s2_anchor", right: "cbers4a_2m" },
+      { label: "Sentinel-2 2026 × Óptico 2 m", left: "s2_recent", right: "cbers4a_2m" },
+      { label: "Mapa ΔNDVI × Óptico 2 m", left: "dndvi", right: "cbers4a_2m" },
     ];
     if (keys.has("sentinel1_sar")) {
-      presets.push({ label: "CBERS-4A 2m × Sentinel-1 SAR", left: "cbers4a_2m", right: "sentinel1_sar" });
-      presets.push({ label: "S2 2019 × Sentinel-1 SAR", left: "s2_anchor", right: "sentinel1_sar" });
+      presets.push({ label: "Óptico 2 m × Radar SAR", left: "cbers4a_2m", right: "sentinel1_sar" });
+      presets.push({ label: "Antes 2019 × Radar SAR", left: "s2_anchor", right: "sentinel1_sar" });
     }
 
     const row = $("preset-row");
@@ -276,8 +401,9 @@
         state.rightLayerKey = btn.dataset.right;
         $("select-left-layer").value = state.leftLayerKey;
         $("select-right-layer").value = state.rightLayerKey;
+        updateModeButtons(state.activePilotDetail);
         updateComparatorImages(state.activePilotDetail);
-        renderPresets(state.activePilotDetail);
+        renderAdvancedPresets(state.activePilotDetail);
       });
     });
   }
@@ -289,18 +415,23 @@
     const right = findLayer(state.rightLayerKey);
 
     $("img-left").src = left.url;
-    $("img-left").alt = `${left.label} — ${detail.property.municipio}/${detail.property.uf}`;
+    $("img-left").alt = `${left.label} — ${fmtCity(detail.property.municipio)}/${detail.property.uf}`;
     $("img-right").src = right.url;
-    $("img-right").alt = `${right.label} — ${detail.property.municipio}/${detail.property.uf}`;
+    $("img-right").alt = `${right.label} — ${fmtCity(detail.property.municipio)}/${detail.property.uf}`;
+
+    const leftStamp = humanStampCopy(left, "left");
+    const rightStamp = humanStampCopy(right, "right");
 
     $("stamp-left").innerHTML = `
-      <strong>${esc(shortLayerTitle(left))}</strong>
-      <span>${esc(left.acquisition_date || "")} · ${left.nominal_gsd_m ? `${left.nominal_gsd_m}m` : ""}</span>
+      <strong>${esc(leftStamp.title)}</strong>
+      <span>${esc(leftStamp.sub)}</span>
     `;
     $("stamp-right").innerHTML = `
-      <strong>${esc(shortLayerTitle(right))}</strong>
-      <span>${esc(right.acquisition_date || "")} · ${right.nominal_gsd_m ? `${right.nominal_gsd_m}m` : ""}</span>
+      <strong>${esc(rightStamp.title)}</strong>
+      <span>${esc(rightStamp.sub)}</span>
     `;
+
+    $("advanced-scenes-hint").textContent = `${left.acquisition_date || ""} × ${right.acquisition_date || ""}`;
 
     $("provenance-bar").innerHTML = `
       <div class="prov-cell">
@@ -327,21 +458,22 @@
     if (state.overlays.car_v0) {
       for (const item of vec.car_v0 || []) {
         parts.push(
-          `<path class="vec-car" d="${esc(item.d)}" data-label="CAR Base v0 Imutável · ${esc(item.id)} (${fmtNum(item.area_ha, 1)} ha)" />`
+          `<path class="vec-car" d="${esc(item.d)}" data-label="Limite do imóvel (base 2008 preservada · ${fmtNum(item.area_ha, 1)} ha)" />`
         );
       }
     }
     if (state.overlays.prodes) {
       for (const item of vec.prodes || []) {
         parts.push(
-          `<path class="vec-prodes" d="${esc(item.d)}" data-label="Alerta PRODES INPE ${item.prodes_year || ""} · ${esc(item.id)}" />`
+          `<path class="vec-prodes" d="${esc(item.d)}" data-label="Alerta oficial PRODES ${item.prodes_year || ""}" />`
         );
       }
     }
     if (state.overlays.delta_v1) {
       for (const item of vec.delta_v1 || []) {
+        const shortId = String(item.id || "").split("_").slice(-1)[0];
         parts.push(
-          `<path class="vec-delta" d="${esc(item.d)}" data-label="Delta v1 · ${esc(item.id)} · ${fmtNum(item.area_ha, 2)} ha · ΔNDVI ${item.dndvi ?? "—"}" />`
+          `<path class="vec-delta" d="${esc(item.d)}" data-label="Área alterada ${esc(shortId)} · ${fmtNum(item.area_ha, 1)} ha" />`
         );
       }
     }
@@ -368,24 +500,68 @@
   }
 
   function initComparatorControls() {
+    $("pilot-select-mobile").addEventListener("change", (e) => {
+      if (e.target.value && e.target.value !== state.activePilotId) {
+        selectPilot(e.target.value);
+      }
+    });
+
+    $("btn-mode-optical").addEventListener("click", () => {
+      const detail = state.activePilotDetail;
+      if (!detail) return;
+      const keys = new Set(detail.layers.map((l) => l.key));
+      state.leftLayerKey = keys.has("s2_anchor") ? "s2_anchor" : detail.layers[0].key;
+      state.rightLayerKey = keys.has("cbers4a_2m") ? "cbers4a_2m" : detail.layers[detail.layers.length - 1].key;
+      $("select-left-layer").value = state.leftLayerKey;
+      $("select-right-layer").value = state.rightLayerKey;
+      updateModeButtons(detail);
+      updateComparatorImages(detail);
+      renderAdvancedPresets(detail);
+    });
+
+    $("btn-mode-radar").addEventListener("click", () => {
+      const detail = state.activePilotDetail;
+      if (!detail) return;
+      const keys = new Set(detail.layers.map((l) => l.key));
+      if (keys.has("sentinel1_sar")) {
+        state.leftLayerKey = keys.has("cbers4a_2m") ? "cbers4a_2m" : detail.layers[0].key;
+        state.rightLayerKey = "sentinel1_sar";
+        $("select-left-layer").value = state.leftLayerKey;
+        $("select-right-layer").value = state.rightLayerKey;
+        updateModeButtons(detail);
+        updateComparatorImages(detail);
+        renderAdvancedPresets(detail);
+      } else {
+        // Automatically switch to the Amazon/PA radar pilot in Radar mode
+        const sarPilot = state.pilots.find((p) => p.summary_badges?.sar_fallback_triggered);
+        const targetId = sarPilot ? sarPilot.pilot_id : "amazonia_pa_moju";
+        selectPilot(targetId, { mode: "radar" });
+      }
+    });
+
     $("select-left-layer").addEventListener("change", (e) => {
       state.leftLayerKey = e.target.value;
+      updateModeButtons(state.activePilotDetail);
       updateComparatorImages(state.activePilotDetail);
-      renderPresets(state.activePilotDetail);
+      renderAdvancedPresets(state.activePilotDetail);
     });
+
     $("select-right-layer").addEventListener("change", (e) => {
       state.rightLayerKey = e.target.value;
+      updateModeButtons(state.activePilotDetail);
       updateComparatorImages(state.activePilotDetail);
-      renderPresets(state.activePilotDetail);
+      renderAdvancedPresets(state.activePilotDetail);
     });
+
     $("btn-swap-layers").addEventListener("click", () => {
       const tmp = state.leftLayerKey;
       state.leftLayerKey = state.rightLayerKey;
       state.rightLayerKey = tmp;
       $("select-left-layer").value = state.leftLayerKey;
       $("select-right-layer").value = state.rightLayerKey;
+      updateModeButtons(state.activePilotDetail);
       updateComparatorImages(state.activePilotDetail);
-      renderPresets(state.activePilotDetail);
+      renderAdvancedPresets(state.activePilotDetail);
     });
 
     document.querySelectorAll(".toggle-chip[data-overlay]").forEach((btn) => {
@@ -396,6 +572,21 @@
         btn.setAttribute("aria-pressed", state.overlays[key] ? "true" : "false");
         renderVectorOverlays(state.activePilotDetail);
       });
+    });
+
+    $("btn-copy-car").addEventListener("click", async () => {
+      const code = state.activePilotDetail?.property?.cod_imovel;
+      if (!code) return;
+      const btn = $("btn-copy-car");
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = "Copiado!";
+      } catch {
+        btn.textContent = "CAR pronto";
+      }
+      setTimeout(() => {
+        btn.textContent = "Copiar";
+      }, 1800);
     });
 
     // Pointer + touch dragging on the optical frame
@@ -447,31 +638,83 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Telemetry Sidebar Cards (ISO 19157, Coregistration, Topological Surgery)
+   * Step 3: Clean Human Change Summary & Collapsed Technical Details
    * ------------------------------------------------------------------------ */
-  function renderTelemetryCards(detail) {
+  function renderSummaryPanel(detail) {
+    const prop = detail.property;
+    const spec = detail.spectral_delta;
+    const coreg = detail.coregistration;
+    const statusBadge = humanQualityStatus(detail);
+
+    $("summary-location").textContent = `${fmtCity(prop.municipio)} · ${prop.uf}`;
+    $("summary-biome-chip").textContent = `${shortBiomeName(prop.bioma)} · ${fmtNum(prop.area_ha, 0)} ha`;
+
+    const carEl = $("summary-car-code");
+    carEl.textContent = truncateCar(prop.cod_imovel);
+    carEl.title = prop.cod_imovel;
+
+    $("cta-open-dossier").href = detail.dossier_url;
+    $("cta-download-gpkg").href = detail.gpkg_url;
+    $("cta-download-gpkg").download = detail.gpkg_filename;
+
+    $("summary-metrics").innerHTML = `
+      <div class="metric-row">
+        <div class="metric-row-top">
+          <span class="metric-label">Mudança detectada</span>
+          <span class="metric-value is-alert">${fmtNum(spec.changed_area_ha, 1)} ha</span>
+        </div>
+        <span class="metric-sub">Ref. PRODES: ${fmtNum(prop.prodes_2019_area_ha, 1)} ha · ${spec.changed_polygon_count} área(s)</span>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-row-top">
+          <span class="metric-label">Precisão do alinhamento</span>
+          <span class="metric-value is-forest">${fmtNum(coreg.rmse_radial_m, 2)} m</span>
+        </div>
+        <span class="metric-sub">rel. Sentinel-2 · ${esc(humanPecShort(coreg.pec_pcd_10k))}</span>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-row-top">
+          <span class="metric-label">Situação</span>
+          <span class="chip ${statusBadge.cls}">${esc(statusBadge.text)}</span>
+        </div>
+        <span class="metric-sub">Selo ISO 19157: ${fmtNum(detail.iso19157.quality_score, 0)}/100 · ${detail.iso19157.invalid_geometry_count} erros geométricos</span>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-row-top">
+          <span class="metric-label">Base original de 2008</span>
+          <span class="metric-value is-forest">Preservada (intacta)</span>
+        </div>
+        <span class="metric-sub">Atualização incremental com trilha auditável</span>
+      </div>
+    `;
+  }
+
+  function renderTechnicalDetails(detail) {
     const iso = detail.iso19157;
     const coreg = detail.coregistration;
     const spec = detail.spectral_delta;
     const dp = detail.deltapack;
     const prop = detail.property;
-    const isSarCaveat = iso.quality_seal.includes("SAR");
+    const bbox = prop.bbox_wgs84 || [];
+    const bboxStr =
+      bbox.length === 4
+        ? `${bbox[0].toFixed(4)}, ${bbox[1].toFixed(4)} → ${bbox[2].toFixed(4)}, ${bbox[3].toFixed(4)}`
+        : "—";
 
-    // Card 1: ISO 19157:2013 Seal
     $("card-iso19157").innerHTML = `
-      <div class="seal-header">
+      <div class="card-head">
         <div>
-          <h2 class="card-title">Selo ISO 19157:2013</h2>
-          <p class="card-sub">Compatível com <code>geo-dataset-readiness</code></p>
+          <h3 class="card-title">ISO 19157:2013</h3>
+          <p class="card-sub">Qualidade topológica e área equivalente EPSG:6933</p>
         </div>
-        <span class="score-big mono">${fmtNum(iso.quality_score, 0)}/100</span>
-      </div>
-      <div style="margin-bottom: 10px;">
-        <span class="chip ${isSarCaveat ? "chip-amber" : "chip-forest"} mono">${esc(iso.quality_seal)}</span>
+        <span class="chip chip-forest mono">${fmtNum(iso.quality_score, 0)}/100</span>
       </div>
       <div class="kv-grid">
         <div class="kv-item">
-          <span class="kv-label">Geometrias Inválidas</span>
+          <span class="kv-label">Geometrias inválidas</span>
           <span class="kv-val is-forest">${iso.invalid_geometry_count}</span>
         </div>
         <div class="kv-item">
@@ -483,80 +726,65 @@
           <span class="kv-val">Δ ${fmtNum(iso.area_conservation_error_pct, 3)}%</span>
         </div>
         <div class="kv-item">
-          <span class="kv-label">Pixels Ópticos Válidos</span>
+          <span class="kv-label">Pixels ópticos válidos</span>
           <span class="kv-val">${fmtNum(iso.optical_valid_pixel_pct, 1)}%</span>
         </div>
       </div>
+      <div class="hash-box">
+        <strong>WGS84:</strong> <code>${esc(bboxStr)}</code>
+      </div>
     `;
 
-    // Card 2: Coregistration & Honest Relative PEC-PCD
     $("card-coreg").innerHTML = `
       <div class="card-head">
         <div>
-          <h2 class="card-title">Corregistro Sub-Pixel &amp; PEC-PCD Relativo</h2>
-          <p class="card-sub">Aderência relativa ao Sentinel-2 L2A (ET-CQDG 1:10k absoluto exige GNSS/IBGE na OEMA)</p>
+          <h3 class="card-title">Alinhamento &amp; PEC-PCD Relativo</h3>
+          <p class="card-sub">Referência Sentinel-2 L2A (ET-CQDG absoluto exige GNSS/IBGE)</p>
         </div>
-        <span class="chip chip-forest mono">${coreg.tie_points_valid}/${coreg.tie_points_total} tie-pts</span>
+        <span class="chip chip-neutral mono">${coreg.tie_points_valid}/${coreg.tie_points_total} pts</span>
       </div>
       <div class="kv-grid">
         <div class="kv-item">
           <span class="kv-label">Deslocamento ΔX / ΔY</span>
-          <span class="kv-val">${coreg.shift_x_m >= 0 ? "+" : ""}${fmtNum(coreg.shift_x_m, 2)} m / ${coreg.shift_y_m >= 0 ? "+" : ""}${fmtNum(coreg.shift_y_m, 2)} m</span>
+          <span class="kv-val">${coreg.shift_x_m >= 0 ? "+" : ""}${fmtNum(coreg.shift_x_m, 2)} / ${coreg.shift_y_m >= 0 ? "+" : ""}${fmtNum(coreg.shift_y_m, 2)} m</span>
         </div>
         <div class="kv-item">
-          <span class="kv-label">Magnitude |Δ|</span>
-          <span class="kv-val">${fmtNum(coreg.shift_magnitude_m, 2)} m</span>
-        </div>
-        <div class="kv-item">
-          <span class="kv-label">RMSE Relativo (S2)</span>
-          <span class="kv-val is-forest">${fmtNum(coreg.rmse_radial_m, 2)} m</span>
-        </div>
-        <div class="kv-item">
-          <span class="kv-label">CE90 Relativo (90%)</span>
-          <span class="kv-val">${fmtNum(coreg.ce90_m, 2)} m</span>
+          <span class="kv-label">RMSE / CE90 rel.</span>
+          <span class="kv-val is-forest">${fmtNum(coreg.rmse_radial_m, 2)} / ${fmtNum(coreg.ce90_m, 2)} m</span>
         </div>
       </div>
-      <div class="pec-scale-row" aria-label="Declaração honesta PEC-PCD relativo por escala">
-        <span class="chip chip-neutral mono">1:10k rel. · ${esc(coreg.pec_pcd_10k.replace(" (1:10.000)", ""))}</span>
-        <span class="chip chip-forest mono">1:25k rel. · ${esc(coreg.pec_pcd_25k.replace(" (1:25.000)", ""))}</span>
-        <span class="chip chip-forest mono">1:50k rel. · ${esc(coreg.pec_pcd_50k.replace(" (1:50.000)", ""))}</span>
+      <div class="pec-scale-row">
+        <span class="chip chip-neutral mono">1:10k · ${esc(humanPecShort(coreg.pec_pcd_10k).replace(" 1:10k", ""))}</span>
+        <span class="chip chip-forest mono">1:25k · ${esc(humanPecShort(coreg.pec_pcd_25k).replace(" 1:25k", ""))}</span>
+        <span class="chip chip-forest mono">1:50k · ${esc(humanPecShort(coreg.pec_pcd_50k).replace(" 1:50k", ""))}</span>
       </div>
     `;
 
-    // Card 3: Topological Surgery v0 -> v1
     const cm = detail.confusion_matrix_prodes;
     const fourthCell = detail.stac_scenes.sar_fallback_triggered
       ? `<div class="kv-item">
-           <span class="kv-label">Fallback SAR (VV / VH)</span>
+           <span class="kv-label">Radar SAR (VV / VH)</span>
            <span class="kv-val">${fmtNum(spec.sar_mean_vv_db, 2)} / ${fmtNum(spec.sar_mean_vh_db, 2)} dB</span>
          </div>`
       : cm
       ? `<div class="kv-item">
-           <span class="kv-label">Matriz PRODES (F1 / IoU)</span>
+           <span class="kv-label">Aderência PRODES (F1 / IoU)</span>
            <span class="kv-val is-forest">${fmtNum(cm.f1 * 100, 1)}% / ${fmtNum(cm.iou * 100, 1)}%</span>
          </div>`
       : `<div class="kv-item">
-           <span class="kv-label">Aderência ao PRODES</span>
+           <span class="kv-label">Aderência PRODES</span>
            <span class="kv-val is-forest">${fmtNum(detail.summary_badges.prodes_adherence_pct, 1)}%</span>
          </div>`;
 
     $("card-topology").innerHTML = `
       <div class="card-head">
         <div>
-          <h2 class="card-title">Cirurgia Topológica (v0 → v1)</h2>
-          <p class="card-sub">Base 2008 congelada · Área equivalente EPSG:6933</p>
+          <h3 class="card-title">Integridade v0 → v1 &amp; SHA-256</h3>
+          <p class="card-sub">Base 2008 congelada com assinatura criptográfica</p>
         </div>
-        <span class="chip chip-neutral mono">${spec.changed_polygon_count} polígono(s)</span>
+        <span class="chip chip-neutral mono">${fmtNum(prop.m_fiscal, 1)} MF</span>
       </div>
       <div class="kv-grid">
-        <div class="kv-item">
-          <span class="kv-label">Delta v1 Candidato</span>
-          <span class="kv-val is-alert">${fmtNum(spec.changed_area_ha, 2)} ha</span>
-        </div>
-        <div class="kv-item">
-          <span class="kv-label">PRODES 2019 (INPE)</span>
-          <span class="kv-val">${fmtNum(prop.prodes_2019_area_ha, 2)} ha</span>
-        </div>
         <div class="kv-item">
           <span class="kv-label">ΔNDVI / ΔNBR Médio</span>
           <span class="kv-val">${fmtNum(spec.mean_dndvi, 3)} / ${fmtNum(spec.mean_dnbr, 3)}</span>
@@ -564,132 +792,18 @@
         ${fourthCell}
       </div>
       <div class="hash-box">
-        <strong>v0 Imutável:</strong> <code>${esc(dp.ref_base_version_id)}</code><br />
-        <strong>SHA-256 v0:</strong> <code>${esc(dp.v0_sha256.slice(0, 24))}…</code><br />
-        <strong>SHA-256 v1 .gpkg:</strong> <code>${esc(dp.gpkg_sha256.slice(0, 24))}…</code>
+        <strong>v0:</strong> <code>${esc(dp.v0_sha256.slice(0, 24))}…</code><br />
+        <strong>v1 .gpkg:</strong> <code>${esc(dp.gpkg_sha256.slice(0, 24))}…</code>
       </div>
-    `;
-  }
-
-  function renderBenchmarkSection() {
-    const card = $("benchmark-card");
-    if (!card) return;
-    const bench = state.benchmark;
-    const sar = state.cloudySar;
-    if (!bench) {
-      card.hidden = true;
-      return;
-    }
-    card.hidden = false;
-
-    const agg = bench.aggregate || {};
-    $("bench-n-biomes").textContent = `N = ${bench.n_biomes} biomas · ${bench.equal_area_crs}`;
-    $("bench-mean-rmse").textContent = `RMSE rel. médio ${fmtNum(agg.mean_coreg_rmse_radial_m, 2)} m`;
-
-    const tbody = $("benchmark-tbody");
-    tbody.innerHTML = (bench.per_biome || [])
-      .map((r) => {
-        const active = r.slug === state.activePilotId;
-        const isoChip = String(r.iso19157_seal || "").includes("SAR") ? "chip-amber" : "chip-forest";
-        const shortPec = String(r.best_achieved_pec_relative || "N/D").replace(" (1:10.000)", " 1:10k");
-        return `
-          <tr class="${active ? "is-active-row" : ""}" data-bench-slug="${esc(r.slug)}">
-            <td>
-              <strong>${esc(r.bioma)}</strong><br />
-              <span class="muted-sm">${esc(fmtCity(r.municipio))}/${esc(r.uf)}</span>
-            </td>
-            <td class="mono">${fmtNum(r.prodes_ha, 1)} / ${fmtNum(r.delta_v1_ha, 1)}</td>
-            <td class="mono">${fmtNum(r.precision * 100, 1)}% / ${fmtNum(r.recall * 100, 1)}%</td>
-            <td class="mono"><strong>${fmtNum(r.f1 * 100, 1)}%</strong> / ${fmtNum(r.iou * 100, 1)}%</td>
-            <td class="mono">${fmtNum(r.coreg_rmse_radial_m, 2)} m · ${esc(shortPec)}</td>
-            <td><span class="chip ${isoChip} mono">${fmtNum(r.iso19157_score, 0)}/100</span></td>
-          </tr>
-        `;
-      })
-      .join("");
-
-    tbody.querySelectorAll("tr[data-bench-slug]").forEach((tr) => {
-      tr.addEventListener("click", () => {
-        if (tr.dataset.benchSlug && tr.dataset.benchSlug !== state.activePilotId) {
-          selectPilot(tr.dataset.benchSlug);
-        }
-      });
-    });
-
-    $("benchmark-tfoot").innerHTML = `
-      <tr>
-        <td><strong>Agregado 6 Biomas</strong><br /><span class="muted-sm">Micro (área) · Macro (média)</span></td>
-        <td class="mono">${fmtNum(agg.prodes_ha, 1)} / ${fmtNum(agg.delta_v1_ha, 1)}</td>
-        <td class="mono">${fmtNum(agg.micro_precision * 100, 1)}% / ${fmtNum(agg.micro_recall * 100, 1)}%</td>
-        <td class="mono"><strong>${fmtNum(agg.micro_f1 * 100, 1)}%</strong> / ${fmtNum(agg.micro_iou * 100, 1)}%<br /><span class="muted-sm">Macro F1 ${fmtNum(agg.macro_f1 * 100, 1)}%</span></td>
-        <td class="mono">Média ${fmtNum(agg.mean_coreg_rmse_radial_m, 2)} m (rel. S2)</td>
-        <td><span class="chip chip-forest mono">6/6 · 100</span></td>
-      </tr>
-    `;
-
-    $("benchmark-notes").innerHTML = `
-      <strong>Rigidez Metrológica &amp; Papel da Máscara v0 Multi-Classe:</strong>
-      ${esc(bench.positional_reference_note)} ${esc(bench.v0_multiclass_note)}
-    `;
-
-    const sarBox = $("cloudy-sar-panel");
-    if (!sar) {
-      sarBox.hidden = true;
-      return;
-    }
-    sarBox.hidden = false;
-    const opt = sar.cloudy_optical_scene || {};
-    const scenes = sar.sar_bitemporal_scenes || {};
-    const met = sar.sar_bitemporal_metrics || {};
-
-    sarBox.innerHTML = `
-      <div class="sar-assay-head">
-        <div>
-          <h3 class="sar-assay-title">Ensaio Amazônia · Nuvem &gt;70% &amp; SAR Δγ0</h3>
-          <p class="sar-assay-sub">${esc(fmtCity(sar.property?.municipio))}/${esc(sar.property?.uf)} · Órbita ${esc(scenes.orbit_state)} #${esc(scenes.relative_orbit)}</p>
-        </div>
-        <span class="chip chip-amber mono">${esc(opt.optical_status_triggered)}</span>
-      </div>
-
-      <div class="kv-grid">
-        <div class="kv-item">
-          <span class="kv-label">Nuvem S2 (Cena / SCL)</span>
-          <span class="kv-val is-alert">${fmtNum(opt.scene_cloud_cover_pct, 1)}% / ${fmtNum(opt.local_scl_cloud_pct, 0)}%</span>
-        </div>
-        <div class="kv-item">
-          <span class="kv-label">Polígonos Ópticos</span>
-          <span class="kv-val is-forest">${opt.fabricated_optical_polygons ?? 0} (0 inventados)</span>
-        </div>
-      </div>
-
-      <div class="sar-delta-list">
-        <div class="sar-delta-row">
-          <span><strong>Sentinel-1A RTC Δγ0 VH</strong> (PRODES vs. fora)</span>
-          <span class="mono"><strong>${fmtNum(met.vh_inside_prodes?.delta_gamma0_mean_db, 2)} dB</strong> vs ${fmtNum(met.vh_outside_prodes?.delta_gamma0_mean_db, 2)} dB</span>
-        </div>
-        <div class="sar-delta-row">
-          <span><strong>Sentinel-1A RTC Δγ0 VV</strong> (PRODES vs. fora)</span>
-          <span class="mono"><strong>${fmtNum(met.vv_inside_prodes?.delta_gamma0_mean_db, 2)} dB</strong> vs ${fmtNum(met.vv_outside_prodes?.delta_gamma0_mean_db, 2)} dB</span>
-        </div>
-        <div class="sar-delta-row">
-          <span>Queda estrutural SAR (≤ ${fmtNum(met.sar_drop_threshold_db, 1)} dB)</span>
-          <span class="mono">${fmtNum(met.sar_structural_drop_total_ha, 1)} ha (${fmtNum(met.sar_structural_drop_inside_prodes_ha, 1)} ha PRODES)</span>
-        </div>
-      </div>
-
-      <p class="sar-assay-foot mono">
-        Óptico: ${esc(opt.scene_id)} (${esc(opt.acquisition_date)})<br />
-        SAR: ${esc(scenes.pre_cutoff?.acquisition_date)} → ${esc(scenes.recent_2026?.acquisition_date)} (Copernicus RTC)
-      </p>
     `;
   }
 
   /* ------------------------------------------------------------------------
-   * Tab 2: HITL Analyst Queue & Live SHA-256 Chain
+   * Tab 2: Revisão & Parecer (Human HITL Queue & Audit Log)
    * ------------------------------------------------------------------------ */
   function renderHitlPolygons(detail) {
     const polys = detail.delta_polygons || [];
-    $("hitl-v0-badge").textContent = detail.deltapack.ref_base_version_id;
+    $("hitl-area-count").textContent = `${polys.length} área(s)`;
 
     if (!state.selectedDeltaId || !polys.some((p) => p.delta_id === state.selectedDeltaId)) {
       state.selectedDeltaId = polys.length > 0 ? polys[0].delta_id : `${detail.property.cod_imovel}_D001`;
@@ -697,7 +811,10 @@
 
     const selectEl = $("hitl-delta-id");
     selectEl.innerHTML = polys
-      .map((p) => `<option value="${esc(p.delta_id)}">${esc(p.delta_id)} (${fmtNum(p.area_ha, 2)} ha)</option>`)
+      .map((p) => {
+        const shortId = p.delta_id.split("_").slice(-1)[0];
+        return `<option value="${esc(p.delta_id)}">${esc(shortId)} · ${fmtNum(p.area_ha, 2)} ha</option>`;
+      })
       .join("");
     selectEl.value = state.selectedDeltaId;
 
@@ -706,14 +823,16 @@
       .map((p) => {
         const selected = p.delta_id === state.selectedDeltaId;
         const shortId = p.delta_id.split("_").slice(-1)[0];
+        const statusInfo = humanHitlStatus(p.hitl_status);
+        const rmseText = p.vhr_coreg_rmse_m !== null ? `${fmtNum(p.vhr_coreg_rmse_m, 2)} m` : "—";
+        const pecShort = humanPecShort(p.vhr_pec_pcd_class);
         return `
           <tr class="is-selectable ${selected ? "is-selected" : ""}" data-delta-id="${esc(p.delta_id)}">
-            <td class="mono"><strong>${esc(shortId)}</strong><br /><span class="muted-sm">${esc(p.classe_sicar_ad)}</span></td>
-            <td class="mono">${fmtNum(p.area_ha, 2)}</td>
-            <td class="mono">${fmtNum(p.spectral_dndvi_mean, 3)}</td>
-            <td class="mono">${p.vhr_coreg_rmse_m !== null ? `${fmtNum(p.vhr_coreg_rmse_m, 2)} m` : "—"}</td>
-            <td class="mono">${esc(p.vhr_pec_pcd_class)}</td>
-            <td><span class="chip chip-neutral">${esc(p.hitl_status)}</span></td>
+            <td data-label="Área"><strong class="mono">${esc(shortId)}</strong></td>
+            <td data-label="Tamanho" class="mono">${fmtNum(p.area_ha, 2)} ha</td>
+            <td data-label="Mudança (ΔNDVI)" class="mono">${fmtNum(p.spectral_dndvi_mean, 3)}</td>
+            <td data-label="Alinhamento" class="mono">${esc(rmseText)} · ${esc(pecShort)}</td>
+            <td data-label="Situação"><span class="chip ${statusInfo.cls}">${esc(statusInfo.text)}</span></td>
           </tr>
         `;
       })
@@ -739,25 +858,24 @@
 
     const badge = $("chain-integrity-badge");
     badge.textContent = state.hitlChainValid
-      ? `Cadeia Íntegra · ${data.total_entries} reg.`
-      : "Falha de Integridade!";
-    badge.className = `chip mono ${state.hitlChainValid ? "chip-forest" : "chip-alert"}`;
+      ? `Cadeia íntegra · ${data.total_entries} reg.`
+      : "Falha de integridade";
+    badge.className = `chip ${state.hitlChainValid ? "chip-forest" : "chip-alert"}`;
 
-    $("chain-count-label").textContent = `${data.filtered_count} exibido(s) de ${data.total_entries}`;
+    $("chain-count-label").textContent = `${data.filtered_count} de ${data.total_entries} registro(s)`;
 
     const list = $("audit-chain-list");
     if (state.hitlEntries.length === 0) {
       list.innerHTML = `
         <li class="empty-state">
-          Nenhum parecer registrado na sessão web ainda.<br />
-          Selecione um polígono Delta v1 ao lado e clique em <strong>Aprovar Delta v1</strong>,
-          <strong>Rejeitar · Pedir VHR</strong> ou <strong>Anexar Protocolo Estadual</strong> para iniciar a cadeia SHA-256.
+          Nenhum parecer registrado nesta sessão ainda.<br />
+          Escolha uma área ao lado e clique em <strong>Confirmar mudança</strong>,
+          <strong>Rejeitar · Pedir nova imagem</strong> ou <strong>Vincular protocolo SEI</strong>.
         </li>
       `;
       return;
     }
 
-    // Show newest on top while preserving exact prev -> current hash linkage
     const reversed = [...state.hitlEntries].reverse();
     list.innerHTML = reversed
       .map((entry, idx) => {
@@ -766,21 +884,26 @@
         const itemCls = isReject ? "is-reject" : isProto ? "is-proto" : "";
         const chipCls = isReject ? "chip-alert" : isProto ? "chip-amber" : "chip-forest";
         const seqNum = state.hitlEntries.length - idx;
+        const shortDelta = String(entry.delta_id || "").split("_").slice(-1)[0];
         return `
           <li class="audit-item ${itemCls}">
             <div class="audit-item-top">
-              <span class="chip ${chipCls} mono">#${seqNum} · ${esc(entry.decision)}</span>
+              <span class="chip ${chipCls}">#${seqNum} · ${esc(humanDecisionLabel(entry.decision))}</span>
               <span class="mono muted-sm">${esc(entry.timestamp_utc.replace("T", " ").slice(0, 19))} UTC</span>
             </div>
             <div>
-              <strong>${esc(entry.analyst_id)}</strong> · Delta <code class="mono">${esc(entry.delta_id)}</code>
-              ${entry.oema_protocol ? `<br />Protocolo OEMA: <code>${esc(entry.oema_protocol)}</code>` : ""}
+              <strong>${esc(entry.analyst_id)}</strong> · Área <code class="mono">${esc(shortDelta)}</code>
+              ${entry.oema_protocol ? `<br />Protocolo SEI: <code>${esc(entry.oema_protocol)}</code>` : ""}
               ${entry.technical_note ? `<br /><em>${esc(entry.technical_note)}</em>` : ""}
             </div>
-            <div class="audit-hashes">
-              <span>prev_sha256: ${esc(entry.prev_entry_sha256 === "GENESIS" ? "GENESIS" : `${entry.prev_entry_sha256.slice(0, 24)}…`)}</span>
-              <span>entry_sha256: ${esc(entry.entry_sha256.slice(0, 32))}…</span>
-            </div>
+            <details class="audit-hash-details">
+              <summary>Ver assinatura SHA-256</summary>
+              <div class="audit-hashes">
+                <span>ID completo: ${esc(entry.delta_id)}</span>
+                <span>Anterior: ${esc(entry.prev_entry_sha256)}</span>
+                <span>Atual: ${esc(entry.entry_sha256)}</span>
+              </div>
+            </details>
           </li>
         `;
       })
@@ -818,7 +941,7 @@
     const note = $("hitl-note").value.trim();
 
     if (!analystId) {
-      feedback.textContent = "Informe a matrícula ou identificador do analista humano antes de registrar.";
+      feedback.textContent = "Informe o identificador ou matrícula do analista responsável antes de registrar.";
       feedback.className = "form-feedback is-error";
       feedback.hidden = false;
       $("hitl-analyst-id").focus();
@@ -826,7 +949,7 @@
     }
 
     if (decision === "ANEXAR_PROTOCOLO_ESTADUAL" && !protocol) {
-      feedback.textContent = "Informe o número do Protocolo Estadual / Processo SEI para anexar à cadeia HITL.";
+      feedback.textContent = "Informe o número do protocolo estadual ou processo SEI para vincular.";
       feedback.className = "form-feedback is-error";
       feedback.hidden = false;
       $("hitl-protocol").focus();
@@ -850,34 +973,146 @@
       });
 
       feedback.innerHTML = `
-        Decisão <strong>${esc(res.entry.decision)}</strong> gravada na cadeia SHA-256 ·
-        Hash: <code>${esc(res.entry.entry_sha256.slice(0, 20))}…</code>
-        (${res.total_entries} evento(s) íntegros).
+        Parecer <strong>${esc(humanDecisionLabel(res.entry.decision))}</strong> salvo com sucesso na trilha auditável
+        (${res.total_entries} registro(s) íntegros).
       `;
       feedback.className = "form-feedback";
       feedback.hidden = false;
       $("hitl-note").value = "";
       await refreshHitlLog();
     } catch (err) {
-      feedback.textContent = `Não foi possível registrar a decisão: ${err.message}`;
+      feedback.textContent = `Não foi possível registrar o parecer: ${err.message}`;
       feedback.className = "form-feedback is-error";
       feedback.hidden = false;
     }
   }
 
   /* ------------------------------------------------------------------------
-   * Tab 3: Dossier 2m & Post-NICFI Cascade
+   * Tab 3: Qualidade & Integração (Benchmark + Cascade + Dossier + BYO-Key)
    * ------------------------------------------------------------------------ */
-  function renderDossierTab(detail) {
+  function renderBenchmarkSection() {
+    const card = $("benchmark-card");
+    if (!card) return;
+    const bench = state.benchmark;
+    const sar = state.cloudySar;
+    if (!bench) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+
+    const agg = bench.aggregate || {};
+    $("bench-n-biomes").textContent = `${bench.n_biomes} biomas · ${bench.equal_area_crs}`;
+    $("bench-mean-rmse").textContent = `Alinhamento médio ${fmtNum(agg.mean_coreg_rmse_radial_m, 2)} m`;
+
+    const tbody = $("benchmark-tbody");
+    tbody.innerHTML = (bench.per_biome || [])
+      .map((r) => {
+        const active = r.slug === state.activePilotId;
+        const isoChip = String(r.iso19157_seal || "").includes("SAR") ? "chip-amber" : "chip-forest";
+        const shortPec = humanPecShort(r.best_achieved_pec_relative || "—");
+        return `
+          <tr class="${active ? "is-active-row" : ""}" data-bench-slug="${esc(r.slug)}">
+            <td>
+              <strong>${esc(r.bioma)}</strong><br />
+              <span class="muted-sm">${esc(fmtCity(r.municipio))}/${esc(r.uf)}</span>
+            </td>
+            <td class="mono">${fmtNum(r.prodes_ha, 1)} / ${fmtNum(r.delta_v1_ha, 1)}</td>
+            <td class="mono">${fmtNum(r.precision * 100, 1)}% / ${fmtNum(r.recall * 100, 1)}%</td>
+            <td class="mono"><strong>${fmtNum(r.f1 * 100, 1)}%</strong> / ${fmtNum(r.iou * 100, 1)}%</td>
+            <td class="mono">${fmtNum(r.coreg_rmse_radial_m, 2)} m · ${esc(shortPec)}</td>
+            <td><span class="chip ${isoChip} mono">${fmtNum(r.iso19157_score, 0)}/100</span></td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    tbody.querySelectorAll("tr[data-bench-slug]").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        if (tr.dataset.benchSlug) {
+          selectPilot(tr.dataset.benchSlug);
+          switchTab("comparator");
+        }
+      });
+    });
+
+    $("benchmark-tfoot").innerHTML = `
+      <tr>
+        <td><strong>Total 6 Biomas</strong><br /><span class="muted-sm">Micro (por área) · Macro (média)</span></td>
+        <td class="mono">${fmtNum(agg.prodes_ha, 1)} / ${fmtNum(agg.delta_v1_ha, 1)}</td>
+        <td class="mono">${fmtNum(agg.micro_precision * 100, 1)}% / ${fmtNum(agg.micro_recall * 100, 1)}%</td>
+        <td class="mono"><strong>${fmtNum(agg.micro_f1 * 100, 1)}%</strong> / ${fmtNum(agg.micro_iou * 100, 1)}%<br /><span class="muted-sm">Macro F1 ${fmtNum(agg.macro_f1 * 100, 1)}%</span></td>
+        <td class="mono">Média ${fmtNum(agg.mean_coreg_rmse_radial_m, 2)} m (rel. S2)</td>
+        <td><span class="chip chip-forest mono">6/6 · 100</span></td>
+      </tr>
+    `;
+
+    $("benchmark-notes").innerHTML = `
+      <strong>Nota técnica:</strong>
+      ${esc(bench.positional_reference_note)} ${esc(bench.v0_multiclass_note)}
+    `;
+
+    const sarBox = $("cloudy-sar-panel");
+    if (!sar) {
+      sarBox.hidden = true;
+      return;
+    }
+    sarBox.hidden = false;
+    const opt = sar.cloudy_optical_scene || {};
+    const scenes = sar.sar_bitemporal_scenes || {};
+    const met = sar.sar_bitemporal_metrics || {};
+
+    sarBox.innerHTML = `
+      <div class="sar-assay-head">
+        <div>
+          <h3 class="sar-assay-title">Ensaio Amazônia sob nuvem (&gt;70%)</h3>
+          <p class="sar-assay-sub">${esc(fmtCity(sar.property?.municipio))}/${esc(sar.property?.uf)} · Radar Sentinel-1 órbita #${esc(scenes.relative_orbit)}</p>
+        </div>
+        <span class="chip chip-amber">${esc(humanOpticalStatus(opt.optical_status_triggered))}</span>
+      </div>
+
+      <div class="kv-grid">
+        <div class="kv-item">
+          <span class="kv-label">Nuvem na cena / local</span>
+          <span class="kv-val is-alert">${fmtNum(opt.scene_cloud_cover_pct, 1)}% / ${fmtNum(opt.local_scl_cloud_pct, 0)}%</span>
+        </div>
+        <div class="kv-item">
+          <span class="kv-label">Polígonos fabricados</span>
+          <span class="kv-val is-forest">${opt.fabricated_optical_polygons ?? 0} (bloqueado)</span>
+        </div>
+      </div>
+
+      <div class="sar-delta-list">
+        <div class="sar-delta-row">
+          <span><strong>Radar Δγ0 VH</strong> (PRODES vs. fora)</span>
+          <span class="mono"><strong>${fmtNum(met.vh_inside_prodes?.delta_gamma0_mean_db, 2)} dB</strong> vs ${fmtNum(met.vh_outside_prodes?.delta_gamma0_mean_db, 2)} dB</span>
+        </div>
+        <div class="sar-delta-row">
+          <span><strong>Radar Δγ0 VV</strong> (PRODES vs. fora)</span>
+          <span class="mono"><strong>${fmtNum(met.vv_inside_prodes?.delta_gamma0_mean_db, 2)} dB</strong> vs ${fmtNum(met.vv_outside_prodes?.delta_gamma0_mean_db, 2)} dB</span>
+        </div>
+        <div class="sar-delta-row">
+          <span>Queda estrutural (≤ ${fmtNum(met.sar_drop_threshold_db, 1)} dB)</span>
+          <span class="mono">${fmtNum(met.sar_structural_drop_total_ha, 1)} ha (${fmtNum(met.sar_structural_drop_inside_prodes_ha, 1)} ha PRODES)</span>
+        </div>
+      </div>
+
+      <p class="sar-assay-foot mono">
+        Óptico bloqueado: ${esc(opt.acquisition_date)} · Radar: ${esc(scenes.pre_cutoff?.acquisition_date)} → ${esc(scenes.recent_2026?.acquisition_date)}
+      </p>
+    `;
+  }
+
+  function renderQualityDossier(detail) {
     const prop = detail.property;
     const sc = detail.stac_scenes;
 
-    $("dossier-heading").textContent = `Dossiê Visual 2m · ${fmtCity(prop.municipio)}/${prop.uf} (${prop.bioma})`;
-    $("dossier-subheading").textContent = `Imóvel ${prop.cod_imovel} · ${fmtNum(prop.area_ha, 2)} ha · ${detail.iso19157.quality_seal}`;
+    $("dossier-heading").textContent = `Prévia do Relatório 2 m · ${fmtCity(prop.municipio)}/${prop.uf}`;
+    $("dossier-subheading").textContent = `${shortBiomeName(prop.bioma)} · ${fmtNum(prop.area_ha, 1)} ha · ${humanQualityStatus(detail).text}`;
     $("link-open-dossier").href = detail.dossier_url;
     $("link-download-gpkg").href = detail.gpkg_url;
     $("link-download-gpkg").download = detail.gpkg_filename;
-    $("dossier-sha-label").textContent = `SHA-256 Dossiê: ${detail.artifacts.dossier_sha256.slice(0, 28)}…`;
+    $("dossier-sha-label").textContent = `SHA-256 do relatório: ${detail.artifacts.dossier_sha256.slice(0, 24)}…`;
     $("gpkg-meta-label").textContent = `${detail.gpkg_filename} · ${fmtBytes(detail.gpkg_size_bytes)}`;
 
     const iframe = $("dossier-iframe");
@@ -887,30 +1122,30 @@
 
     const tiers = [
       {
-        tier: "Camada 1 · Triagem Change-First",
-        name: "Sentinel-2 L2A (10 m)",
+        tier: "Passo 1 · Triagem contínua",
+        name: "Sentinel-2 (10 m)",
         active: true,
-        desc: `Âncora ${sc.s2_anchor?.acquisition_date || "—"} (${sc.s2_anchor?.scene_id || "—"}) × Recente ${sc.s2_recent?.acquisition_date || "—"} (${sc.s2_recent?.scene_id || "—"}).`,
+        desc: `Compara a imagem pré-corte (${sc.s2_anchor?.acquisition_date || "—"}) com a mais recente (${sc.s2_recent?.acquisition_date || "—"}) para localizar só o que mudou.`,
       },
       {
-        tier: "Camada 2 · VHR Soberano Pós-NICFI",
-        name: "CBERS-4A WPM L4 (2 m REAL)",
+        tier: "Passo 2 · Evidência em 2 metros",
+        name: "CBERS-4A WPM L4 (2 m)",
         active: Boolean(sc.cbers4a_l4_fused),
-        desc: `INPE CC-BY · ${sc.cbers4a_l4_fused?.scene_id || "—"} · RMSE ${fmtNum(detail.coregistration.rmse_radial_m, 2)} m · Lançado 20/12/2019 (revisita 31d).`,
+        desc: `Imagem aberta do INPE realinhada automaticamente (${fmtNum(detail.coregistration.rmse_radial_m, 2)} m rel. S2) para conferência visual nítida.`,
       },
       {
-        tier: "Camada 3 · Fallback Nuvens",
-        name: "Sentinel-1 RTC SAR (Banda C)",
+        tier: "Passo 3 · Radar sob nuvens",
+        name: "Sentinel-1 SAR",
         active: Boolean(sc.sentinel1_sar),
         desc: sc.sentinel1_sar
-          ? `Ativo na Amazônia · ${sc.sentinel1_sar.scene_id} · VV ${fmtNum(detail.spectral_delta.sar_mean_vv_db, 2)} dB.`
-          : "Em espera neste piloto (Cerrado com 0% de nuvem local em S2).",
+          ? `Ativo neste imóvel amazônico (VV ${fmtNum(detail.spectral_delta.sar_mean_vv_db, 2)} dB) para validar mudanças mesmo sob nuvem persistente.`
+          : "Acionado automaticamente quando há nuvem persistente; neste imóvel o céu estava limpo.",
       },
       {
-        tier: "Camada 4 · Extensão Aberta",
-        name: "Conector BYO-Key (STAC/COG/TMS)",
+        tier: "Passo 4 · Fontes extras (opcional)",
+        name: "Conector BYO-Key",
         active: true,
-        desc: "Acopla Planet TFO, Brasil M.A.I.S./SCCON ou ortofotos estaduais via env var sem alterar o núcleo GPL-3.0.",
+        desc: "Permite plugar imagens próprias (Planet, Brasil M.A.I.S. ou ortofotos estaduais) via chave de ambiente sem alterar o sistema.",
       },
     ];
 
@@ -938,7 +1173,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Tab 4: BYO-Key & Global UN DPGA
+   * Block C (Collapsed): BYO-Key & Cutoff Date Configuration
    * ------------------------------------------------------------------------ */
   async function loadByoConfig(cutoffDate = "2019-07-31", jurisdiction = "BR-SICAR") {
     const qs = `?cutoff_date=${encodeURIComponent(cutoffDate)}&jurisdiction_code=${encodeURIComponent(jurisdiction)}`;
@@ -948,7 +1183,6 @@
     $("byo-active-query").textContent = qs;
     $("runtime-config-json").textContent = JSON.stringify(data.runtime_config, null, 2);
 
-    // Cutoff Presets
     const presetsEl = $("cutoff-presets");
     presetsEl.innerHTML = data.cutoff_presets
       .map((pr) => {
@@ -977,15 +1211,14 @@
       });
     });
 
-    // DPG Checklist
     const c = data.dpg_compliance;
     const checks = [
       ["Licença GPL-3.0-or-later", c.license === "GPL-3.0-or-later"],
-      ["Alinhado UN DPGA", c.un_dpga_aligned],
-      ["Zero Google Earth Engine", c.zero_google_earth_engine],
-      ["Zero Pixels Sintéticos (SEN2SR)", c.zero_synthetic_pixels],
-      ["Zero FABDEM (CC BY-NC-SA)", c.zero_fabdem],
-      ["Zero Decisão Jurídica por OCR", c.zero_ocr_legal_decisions],
+      ["Bem Público Digital (UN DPGA)", c.un_dpga_aligned],
+      ["Sem Google Earth Engine", c.zero_google_earth_engine],
+      ["Sem pixels sintéticos (SEN2SR)", c.zero_synthetic_pixels],
+      ["Sem bases não-comerciais (FABDEM)", c.zero_fabdem],
+      ["Sem decisão jurídica por OCR", c.zero_ocr_legal_decisions],
     ];
     $("dpg-checklist").innerHTML = checks
       .map(
@@ -998,7 +1231,6 @@
       )
       .join("");
 
-    // Forbidden sources table
     $("forbidden-sources-tbody").innerHTML = Object.entries(data.forbidden_sources)
       .map(
         ([src, reason]) => `
@@ -1010,7 +1242,6 @@
       )
       .join("");
 
-    // Provider templates + JSON Schema
     renderByoProviders(data);
   }
 
@@ -1018,10 +1249,10 @@
     const templates = data.provider_templates || [];
     const tabs = $("provider-tabs");
     const labels = {
-      planet_tfo: "Planet TFO (TMS · 3m)",
-      brasil_mais_sccon: "Brasil M.A.I.S. / SCCON (STAC · 3m)",
-      ortofoto_estadual_oema: "Ortofoto Estadual OEMA (COG · 0,5m)",
-      regional_stac_id_rdc: "Indonésia / RDC / Colômbia (STAC · DPGA)",
+      planet_tfo: "Planet TFO (TMS · 3 m)",
+      brasil_mais_sccon: "Brasil M.A.I.S. / SCCON (STAC · 3 m)",
+      ortofoto_estadual_oema: "Ortofoto Estadual (COG · 0,5 m)",
+      regional_stac_id_rdc: "STAC Regional (Indonésia / RDC / Colômbia)",
     };
 
     tabs.innerHTML = templates

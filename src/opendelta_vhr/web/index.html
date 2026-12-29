@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OpenDelta-VHR · Workbench Cartográfico 2m (InovaCAR Desafio 2)</title>
+  <title>OpenDelta-VHR · Comparador 2m para atualização do CAR</title>
   <meta
     name="description"
-    content="Workbench cartográfico aberto GPL-3.0 para comparação VHR 2m CBERS-4A pós-NICFI, corregistro sub-pixel PEC-PCD, auditoria ISO 19157, fila HITL encadeada por SHA-256 e contrato BYO-Key."
+    content="Compare imagens de satélite em 2 metros e radar para atualizar bases geoespaciais do CAR preservando a referência original de 2008."
   />
   <link
     rel="icon"
@@ -16,20 +16,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=od2" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo principal</a>
 
-  <!-- Top Editorial Masthead & Segmented Tab Bar -->
+  <!-- Lean Masthead & 3 Task-Oriented Tabs -->
   <header class="masthead">
     <div class="masthead-inner">
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
             <rect x="2" y="2" width="24" height="24" rx="4" stroke="currentColor" stroke-width="1.75" />
             <line x1="14" y1="2" x2="14" y2="26" stroke="#166534" stroke-width="2" />
             <path d="M5 19 L11 11 L17 15 L23 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
@@ -37,16 +37,12 @@
           </svg>
         </div>
         <div class="brand-copy">
-          <div class="brand-title-row">
-            <span class="brand-name">OpenDelta-VHR</span>
-            <span class="chip chip-forest mono">GPL-3.0-or-later</span>
-            <span class="chip chip-neutral">InovaCAR · Desafio 2</span>
-          </div>
-          <p class="brand-sub">Evidência VHR 2m pós-NICFI nos 6 Biomas · PEC-PCD Relativo (S2 L2A) · Cirurgia v0→v1</p>
+          <h1 class="brand-name">OpenDelta-VHR</h1>
+          <p class="brand-sub">Compare imagens de satélite (2 m e radar) para atualizar o CAR sem apagar 2008</p>
         </div>
       </div>
 
-      <nav class="tab-nav" role="tablist" aria-label="Módulos do OpenDelta-VHR Workbench">
+      <nav class="tab-nav" role="tablist" aria-label="Navegação principal do OpenDelta-VHR">
         <button
           type="button"
           class="tab-btn is-active"
@@ -62,52 +58,43 @@
           type="button"
           class="tab-btn"
           role="tab"
-          id="tab-btn-hitl"
+          id="tab-btn-review"
           aria-selected="false"
-          aria-controls="panel-hitl"
-          data-tab="hitl"
+          aria-controls="panel-review"
+          data-tab="review"
         >
-          Fila HITL (Analista)
+          Revisão &amp; Parecer
         </button>
         <button
           type="button"
           class="tab-btn"
           role="tab"
-          id="tab-btn-dossier"
+          id="tab-btn-quality"
           aria-selected="false"
-          aria-controls="panel-dossier"
-          data-tab="dossier"
+          aria-controls="panel-quality"
+          data-tab="quality"
         >
-          Dossiê 2m &amp; Escala
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          role="tab"
-          id="tab-btn-byo"
-          aria-selected="false"
-          aria-controls="panel-byo"
-          data-tab="byo"
-        >
-          BYO-Key &amp; DPG Global
+          Qualidade &amp; Integração
         </button>
       </nav>
     </div>
   </header>
 
   <main id="main-content" class="shell">
-    <!-- Global Pilot Context Strip (shared between Comparator, HITL & Dossier) -->
-    <section class="pilot-strip" id="pilot-strip" aria-label="Seleção de imóvel piloto real">
-      <div class="pilot-switcher" id="pilot-switcher" role="group" aria-label="Alternar piloto real">
+    <!-- Step 1: Compact Rural Property Selector (1 row desktop / 1-line select mobile) -->
+    <section class="pilot-bar" id="pilot-bar" aria-label="Escolha o imóvel rural">
+      <span class="step-label">1. Imóvel</span>
+      <div class="pilot-pills-row" id="pilot-switcher" role="group" aria-label="Alternar imóvel piloto nos 6 biomas">
         <!-- Populated dynamically from /api/v1/pilots -->
       </div>
-      <div class="pilot-meta-strip" id="pilot-meta-strip">
-        <!-- Active CAR code, bbox, cutoff -->
+      <div class="pilot-select-mobile">
+        <label class="sr-only" for="pilot-select-mobile">Escolha o imóvel rural</label>
+        <select id="pilot-select-mobile" class="select-input pilot-native-select" aria-label="Escolha o imóvel rural"></select>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 1: COMPARADOR 2m (Main Optical Instrument)                   -->
+    <!-- TAB 1: COMPARADOR 2m (Main Guided 3-Step Workspace)              -->
     <!-- ================================================================ -->
     <section
       id="panel-comparator"
@@ -116,42 +103,29 @@
       aria-labelledby="tab-btn-comparator"
     >
       <div class="comparator-layout">
-        <!-- Left: Live Interactive 2m Split-Curtain Stage -->
+        <!-- Left (~68%): Live Optical 2m / Radar Split-Curtain Stage -->
         <div class="stage-column">
           <div class="card stage-card">
             <div class="stage-toolbar">
-              <div class="layer-pickers">
-                <label class="picker-group">
-                  <span class="picker-label">Esquerda (Antes)</span>
-                  <select id="select-left-layer" class="select-input" aria-label="Camada esquerda do comparador"></select>
-                </label>
-
-                <button
-                  type="button"
-                  id="btn-swap-layers"
-                  class="icon-btn"
-                  title="Inverter camadas esquerda e direita"
-                  aria-label="Inverter camadas esquerda e direita"
-                >
-                  ⇄
+              <div class="mode-group" id="mode-buttons" role="group" aria-label="Modo de visualização de satélite">
+                <span class="step-label toolbar-step">2. Comparar</span>
+                <button type="button" class="mode-btn is-active" id="btn-mode-optical" data-mode="optical">
+                  Óptico 2 m (Antes × Depois)
                 </button>
-
-                <label class="picker-group">
-                  <span class="picker-label">Direita (Depois)</span>
-                  <select id="select-right-layer" class="select-input" aria-label="Camada direita do comparador"></select>
-                </label>
+                <button type="button" class="mode-btn" id="btn-mode-radar" data-mode="radar">
+                  Radar sob nuvem
+                </button>
               </div>
 
-              <div class="overlay-toggles" role="group" aria-label="Sobreposição vetorial interativa do GeoPackage">
-                <span class="toggle-group-label">Vetores:</span>
+              <div class="overlay-toggles" role="group" aria-label="Camadas desenhadas sobre a imagem">
                 <button type="button" class="toggle-chip is-on" data-overlay="car_v0" aria-pressed="true">
-                  <span class="swatch swatch-car"></span> CAR v0
+                  <span class="swatch swatch-car"></span> Limite do imóvel
                 </button>
                 <button type="button" class="toggle-chip is-on" data-overlay="prodes" aria-pressed="true">
-                  <span class="swatch swatch-prodes"></span> PRODES
+                  <span class="swatch swatch-prodes"></span> Alerta PRODES
                 </button>
                 <button type="button" class="toggle-chip is-on" data-overlay="delta_v1" aria-pressed="true">
-                  <span class="swatch swatch-delta"></span> Delta v1
+                  <span class="swatch swatch-delta"></span> Área alterada
                 </button>
               </div>
             </div>
@@ -162,14 +136,14 @@
                 <img
                   id="img-right"
                   class="compare-img compare-img-right"
-                  alt="Camada de satélite direita"
+                  alt="Imagem de satélite mais recente"
                   draggable="false"
                 />
                 <div class="compare-clip" id="compare-clip">
                   <img
                     id="img-left"
                     class="compare-img compare-img-left"
-                    alt="Camada de satélite esquerda"
+                    alt="Imagem de satélite de referência anterior"
                     draggable="false"
                   />
                 </div>
@@ -179,10 +153,10 @@
                   id="vector-overlay-svg"
                   class="vector-overlay-svg"
                   preserveAspectRatio="none"
-                  aria-label="Sobreposição vetorial CAR, PRODES e Delta v1"
+                  aria-label="Sobreposição vetorial de limite do imóvel, alerta PRODES e área alterada"
                 ></svg>
 
-                <!-- Corner Sensor Telemetry Stamps -->
+                <!-- Human-Readable Corner Stamps -->
                 <div class="optical-stamp stamp-left" id="stamp-left"></div>
                 <div class="optical-stamp stamp-right" id="stamp-right"></div>
 
@@ -195,7 +169,7 @@
                   class="compare-divider"
                   role="slider"
                   tabindex="0"
-                  aria-label="Divisor de comparação de satélite (arraste ou use as setas)"
+                  aria-label="Arraste para comparar imagem anterior e atual (ou use as setas)"
                   aria-valuemin="0"
                   aria-valuemax="100"
                   aria-valuenow="50"
@@ -209,107 +183,135 @@
               </div>
             </div>
 
-            <!-- Quick Presets & Active Scene Provenance Strip -->
-            <div class="stage-footer">
-              <div class="preset-row" id="preset-row" role="group" aria-label="Combinações rápidas de sensores"></div>
-              <div class="provenance-bar" id="provenance-bar"></div>
-            </div>
+            <!-- Discreet Collapsible Advanced Comparison & Scene Provenance -->
+            <details class="stage-advanced" id="stage-advanced">
+              <summary class="details-summary">
+                <span>Comparação avançada e origem das imagens</span>
+                <span class="details-hint" id="advanced-scenes-hint">Trocar camadas ou consultar cenas STAC</span>
+              </summary>
+              <div class="advanced-body">
+                <div class="layer-pickers">
+                  <label class="picker-group">
+                    <span class="picker-label">Esquerda (Antes)</span>
+                    <select id="select-left-layer" class="select-input" aria-label="Camada esquerda do comparador"></select>
+                  </label>
+
+                  <button
+                    type="button"
+                    id="btn-swap-layers"
+                    class="icon-btn"
+                    title="Inverter camadas esquerda e direita"
+                    aria-label="Inverter camadas esquerda e direita"
+                  >
+                    ⇄
+                  </button>
+
+                  <label class="picker-group">
+                    <span class="picker-label">Direita (Depois)</span>
+                    <select id="select-right-layer" class="select-input" aria-label="Camada direita do comparador"></select>
+                  </label>
+                </div>
+
+                <div class="preset-row" id="preset-row" role="group" aria-label="Outras combinações de camadas"></div>
+                <div class="provenance-bar" id="provenance-bar"></div>
+              </div>
+            </details>
           </div>
         </div>
 
-        <!-- Right: Quantitative Telemetry Column (ISO 19157, Coregistration, Topology) -->
-        <aside class="telemetry-column" aria-label="Métricas cartográficas medidas do piloto">
-          <!-- Card 1: ISO 19157 Seal -->
-          <article class="card metric-card" id="card-iso19157"></article>
+        <!-- Right (~32%): Step 3 — Clean Change Summary & Direct CTAs -->
+        <aside class="summary-column" aria-label="Resumo da mudança detectada">
+          <article class="card summary-card" id="summary-card">
+            <div class="summary-head">
+              <div>
+                <span class="step-label">3. Resumo da mudança</span>
+                <h2 class="summary-title" id="summary-location">—</h2>
+              </div>
+              <span class="chip chip-neutral" id="summary-biome-chip">—</span>
+            </div>
 
-          <!-- Card 2: Physical Sub-pixel Coregistration & Honest PEC-PCD -->
-          <article class="card metric-card" id="card-coreg"></article>
+            <div class="car-code-row">
+              <span class="car-code-label">CAR</span>
+              <code class="car-code-value mono" id="summary-car-code" title="">—</code>
+              <button type="button" class="copy-btn" id="btn-copy-car" aria-label="Copiar código do imóvel CAR">
+                Copiar
+              </button>
+            </div>
 
-          <!-- Card 3: Versioned Topological Surgery (v0 Immutable -> v1 Delta) -->
-          <article class="card metric-card" id="card-topology"></article>
+            <div class="summary-metrics" id="summary-metrics">
+              <!-- Populated with 4 clean human metrics -->
+            </div>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary btn-block" id="btn-goto-review">
+                Revisar e aprovar →
+              </button>
+              <div class="summary-actions-secondary">
+                <a id="cta-open-dossier" class="btn btn-secondary" href="#" target="_blank" rel="noopener">
+                  Baixar Relatório (HTML/PDF)
+                </a>
+                <a id="cta-download-gpkg" class="btn btn-secondary" href="#" download>
+                  Baixar mapa QGIS (.gpkg)
+                </a>
+              </div>
+            </div>
+          </article>
         </aside>
       </div>
 
-      <!-- Compact Editorial Card: 6-Biome Confusion Matrix (PRODES) & Cloudy >70% SAR Assay -->
-      <section class="card benchmark-card" id="benchmark-card" aria-label="Benchmark 6 Biomas, Matriz de Confusão PRODES e Ensaio SAR Nuvem acima de 70%">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Benchmark 6 Biomas · Matriz de Confusão (PRODES) &amp; Ensaio SAR Nuvem &gt;70%</h2>
-            <p class="card-sub">
-              Avaliação vetorial real em <code>EPSG:6933</code> (área equivalente global) contra INPE PRODES pós-31/07/2019 — clique em qualquer bioma para inspecionar no Comparador 2m.
-            </p>
+      <!-- Collapsed Technical Details Drawer Below Comparator -->
+      <div class="tech-drawer-wrap">
+        <details class="card tech-details" id="tech-details">
+          <summary class="details-summary tech-summary">
+            <span>Detalhes técnicos (ISO 19157, PEC-PCD, hashes SHA-256 e validação 6 biomas)</span>
+            <button type="button" class="link-btn" id="btn-goto-biomes">
+              Ver desempenho nos 6 biomas →
+            </button>
+          </summary>
+          <div class="tech-details-grid">
+            <article class="subcard" id="card-iso19157"></article>
+            <article class="subcard" id="card-coreg"></article>
+            <article class="subcard" id="card-topology"></article>
           </div>
-          <div class="benchmark-badges">
-            <span class="chip chip-forest mono" id="bench-n-biomes">N = 6 biomas</span>
-            <span class="chip chip-neutral mono" id="bench-mean-rmse">RMSE médio —</span>
-          </div>
-        </div>
-
-        <div class="benchmark-grid">
-          <div class="benchmark-table-col">
-            <div class="table-wrap">
-              <table class="data-table benchmark-table" aria-label="Tabela real de matriz de confusão PRODES e PEC-PCD relativo nos 6 biomas">
-                <thead>
-                  <tr>
-                    <th>Bioma · Município/UF</th>
-                    <th>PRODES / Δv1 (ha)</th>
-                    <th>Precision / Recall</th>
-                    <th>F1 / IoU</th>
-                    <th>RMSE Rel. (S2) · PEC-PCD</th>
-                    <th>ISO 19157</th>
-                  </tr>
-                </thead>
-                <tbody id="benchmark-tbody"></tbody>
-                <tfoot id="benchmark-tfoot"></tfoot>
-              </table>
-            </div>
-            <p class="benchmark-note" id="benchmark-notes"></p>
-          </div>
-
-          <aside class="sar-assay-box" id="cloudy-sar-panel" aria-label="Ensaio empírico de cena amazônica com nuvem acima de 70% e SAR bitemporal">
-            <!-- Populated from /api/v1/pilots cloudy_sar_validation -->
-          </aside>
-        </div>
-      </section>
+        </details>
+      </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 2: FILA HITL (ANALISTA LUANA · ESPELHO PYQGIS)               -->
+    <!-- TAB 2: REVISÃO & PARECER (Human Audit Queue & Decision Log)      -->
     <!-- ================================================================ -->
     <section
-      id="panel-hitl"
+      id="panel-review"
       class="tab-panel"
       role="tabpanel"
-      aria-labelledby="tab-btn-hitl"
+      aria-labelledby="tab-btn-review"
       hidden
     >
       <div class="notice-strip" role="note">
-        <strong>Espelho Web do Plugin PyQGIS <code>opendelta_hitl</code> · Sem Decisão Jurídica por OCR:</strong>
-        a base de referência 2008 (<code>v0</code>) permanece criptograficamente imutável. Cada parecer da analista
-        estadual é gravado em cadeia append-only <code>SHA-256</code> (<code>pilot_outputs/hitl_web_audit.jsonl</code>).
+        A base original de 2008 permanece intacta. Cada parecer humano registrado abaixo é gravado em uma trilha auditável e imutável — nenhuma decisão jurídica é automatizada.
       </div>
 
       <div class="hitl-grid">
-        <!-- Left: Polygon Queue + Analyst Decision Form -->
+        <!-- Left: Detected Areas + Human Decision Form -->
         <div class="hitl-left">
           <div class="card">
             <div class="card-head">
               <div>
-                <h2 class="card-title">Polígonos Delta v1 na Fila de Revisão</h2>
-                <p class="card-sub">Extraídos do GeoPackage real do piloto ativo — selecione o polígono para parecer.</p>
+                <h2 class="card-title">Áreas detectadas para revisão</h2>
+                <p class="card-sub">Selecione uma área abaixo para registrar seu parecer técnico.</p>
               </div>
-              <span class="chip chip-neutral mono" id="hitl-v0-badge"></span>
+              <span class="chip chip-neutral" id="hitl-area-count">0 áreas</span>
             </div>
+
             <div class="table-wrap">
-              <table class="data-table" aria-label="Tabela de polígonos candidatos Delta v1">
+              <table class="data-table responsive-cards-table" aria-label="Áreas detectadas para revisão técnica">
                 <thead>
                   <tr>
-                    <th>Delta ID</th>
-                    <th>Área (ha)</th>
-                    <th>ΔNDVI</th>
-                    <th>RMSE 2m</th>
-                    <th>PEC-PCD</th>
-                    <th>Status</th>
+                    <th>Área</th>
+                    <th>Tamanho</th>
+                    <th>Mudança (ΔNDVI)</th>
+                    <th>Alinhamento</th>
+                    <th>Situação</th>
                   </tr>
                 </thead>
                 <tbody id="hitl-polygons-tbody"></tbody>
@@ -320,21 +322,21 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <h2 class="card-title">Registrar Decisão Humana (HITL)</h2>
-                <p class="card-sub">Parecer técnico auditável sobre a evidência CBERS-4A 2m / Sentinel-2 / SAR.</p>
+                <h2 class="card-title">Registrar parecer técnico</h2>
+                <p class="card-sub">A decisão do analista é vinculada à imagem verificada e registrada com assinatura criptográfica.</p>
               </div>
-              <span class="chip chip-forest">Zero OCR</span>
+              <span class="chip chip-forest">Revisão humana</span>
             </div>
 
             <form id="hitl-form" class="hitl-form" novalidate>
               <div class="form-row-2">
                 <label class="field">
-                  <span class="field-label">Polígono Delta selecionado</span>
+                  <span class="field-label">Área selecionada</span>
                   <select id="hitl-delta-id" name="delta_id" class="select-input mono" required></select>
                 </label>
 
                 <label class="field">
-                  <span class="field-label">Analista OEMA (matrícula / ID)</span>
+                  <span class="field-label">Analista responsável (matrícula ou ID)</span>
                   <input
                     type="text"
                     id="hitl-analyst-id"
@@ -348,7 +350,7 @@
               </div>
 
               <label class="field">
-                <span class="field-label">Protocolo Estadual / Processo SEI (conferência manual — nunca OCR)</span>
+                <span class="field-label">Protocolo estadual / Processo SEI (opcional, preenchimento manual)</span>
                 <input
                   type="text"
                   id="hitl-protocol"
@@ -359,25 +361,25 @@
               </label>
 
               <label class="field">
-                <span class="field-label">Nota Técnica da Revisão Visual 2m</span>
+                <span class="field-label">Observação da revisão visual</span>
                 <textarea
                   id="hitl-note"
                   name="technical_note"
                   class="textarea-input"
                   rows="3"
-                  placeholder="Descreva a conferência visual em CBERS-4A WPM L4 2m, aderência ao PRODES ou necessidade de nova janela óptica..."
+                  placeholder="Descreva o que foi observado na comparação de 2 m ou por que é necessária uma nova imagem..."
                 ></textarea>
               </label>
 
-              <div class="decision-actions" role="group" aria-label="Ações de decisão HITL">
+              <div class="decision-actions" role="group" aria-label="Opções de parecer técnico">
                 <button type="button" class="btn btn-primary" data-decision="APROVAR_DELTA_V1">
-                  Aprovar Delta v1
+                  Confirmar mudança
                 </button>
                 <button type="button" class="btn btn-danger" data-decision="REJEITAR_PEDIR_VHR">
-                  Rejeitar · Pedir VHR
+                  Rejeitar · Pedir nova imagem
                 </button>
                 <button type="button" class="btn btn-secondary" data-decision="ANEXAR_PROTOCOLO_ESTADUAL">
-                  Anexar Protocolo Estadual
+                  Vincular protocolo SEI
                 </button>
               </div>
 
@@ -386,213 +388,247 @@
           </div>
         </div>
 
-        <!-- Right: Live SHA-256 Audit Chain -->
+        <!-- Right: Auditable Decision History -->
         <aside class="hitl-right">
           <div class="card chain-card">
             <div class="card-head">
               <div>
-                <h2 class="card-title">Cadeia de Auditoria SHA-256</h2>
-                <p class="card-sub">Log append-only verificado criptograficamente a cada gravação.</p>
+                <h2 class="card-title">Histórico de pareceres</h2>
+                <p class="card-sub">Registro sequencial verificado automaticamente contra adulterações.</p>
               </div>
-              <span class="chip chip-forest mono" id="chain-integrity-badge">Verificando…</span>
+              <span class="chip chip-forest" id="chain-integrity-badge">Verificando…</span>
             </div>
 
             <div class="chain-filter-row">
               <label class="inline-check">
                 <input type="checkbox" id="chk-filter-pilot-only" />
-                <span>Filtrar apenas imóvel ativo</span>
+                <span>Mostrar apenas este imóvel</span>
               </label>
-              <span class="mono muted-sm" id="chain-count-label">0 eventos</span>
+              <span class="muted-sm" id="chain-count-label">0 registros</span>
             </div>
 
-            <ol class="audit-chain-list" id="audit-chain-list" aria-label="Eventos encadeados por SHA-256"></ol>
+            <ol class="audit-chain-list" id="audit-chain-list" aria-label="Histórico de decisões registradas"></ol>
           </div>
         </aside>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 3: DOSSIÊ 2m & ESCALA (PÓS-NICFI)                            -->
+    <!-- TAB 3: QUALIDADE & INTEGRAÇÃO (Benchmark + Dossier + Technical)  -->
     <!-- ================================================================ -->
     <section
-      id="panel-dossier"
+      id="panel-quality"
       class="tab-panel"
       role="tabpanel"
-      aria-labelledby="tab-btn-dossier"
+      aria-labelledby="tab-btn-quality"
       hidden
     >
-      <div class="card dossier-actions-card">
-        <div class="dossier-actions-copy">
-          <h2 class="card-title" id="dossier-heading">Dossiê Visual 2m &amp; DeltaPack v1</h2>
-          <p class="card-sub" id="dossier-subheading">
-            Artefato autocontido HTML/PDF (imagens base64 reais) + GeoPackage versionado pronto para QGIS.
-          </p>
-        </div>
-        <div class="dossier-cta-group">
-          <a id="link-open-dossier" class="btn btn-primary" href="#" target="_blank" rel="noopener">
-            Abrir Dossiê 2m (Nova Aba)
-          </a>
-          <button type="button" id="btn-print-dossier" class="btn btn-secondary">
-            Imprimir / PDF
-          </button>
-          <a id="link-download-gpkg" class="btn btn-secondary" href="#" download>
-            Baixar GeoPackage v1 (.gpkg)
-          </a>
-        </div>
-      </div>
-
-      <!-- Post-NICFI 4-Tier Cascade Architecture -->
-      <div class="card">
+      <!-- Block A: 6-Biome Performance & Cloudy Amazon SAR Assay -->
+      <section class="card quality-block" id="benchmark-card" aria-label="Desempenho nos 6 biomas brasileiros">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Cascata Multissensor Pós-NICFI</h2>
+            <h2 class="card-title">Desempenho nos 6 biomas brasileiros</h2>
+            <p class="card-sub">
+              Avaliação real contra alertas oficiais do INPE PRODES em área equivalente (EPSG:6933). Clique em qualquer bioma para abri-lo no Comparador 2m.
+            </p>
+          </div>
+          <div class="benchmark-badges">
+            <span class="chip chip-forest mono" id="bench-n-biomes">6 biomas</span>
+            <span class="chip chip-neutral mono" id="bench-mean-rmse">Alinhamento médio —</span>
+          </div>
+        </div>
+
+        <div class="benchmark-grid">
+          <div class="benchmark-table-col">
+            <div class="table-wrap">
+              <table class="data-table benchmark-table" aria-label="Desempenho medido nos 6 biomas brasileiros">
+                <thead>
+                  <tr>
+                    <th>Bioma · Município/UF</th>
+                    <th>PRODES / Δ (ha)</th>
+                    <th>Precisão / Cobert.</th>
+                    <th>F1 / IoU</th>
+                    <th>Alinhamento (rel. S2)</th>
+                    <th>ISO</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-tbody"></tbody>
+                <tfoot id="benchmark-tfoot"></tfoot>
+              </table>
+            </div>
+            <p class="benchmark-note" id="benchmark-notes"></p>
+          </div>
+
+          <aside class="sar-assay-box" id="cloudy-sar-panel" aria-label="Ensaio Amazônia sob nuvem acima de 70% com radar SAR">
+            <!-- Populated from /api/v1/pilots cloudy_sar_validation -->
+          </aside>
+        </div>
+      </section>
+
+      <!-- Block B: Satellite Cascade & Embedded 2m Report Preview -->
+      <section class="card quality-block" aria-label="Como funciona a cascata de satélites">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Como funciona a cascata de satélites</h2>
             <p class="card-sub" id="post-nicfi-caption"></p>
           </div>
-          <span class="chip chip-forest mono">Zero GEE · Zero Pixels Sintéticos</span>
+          <span class="chip chip-forest">100% pixels reais</span>
         </div>
         <div class="cascade-grid" id="cascade-grid"></div>
-      </div>
+      </section>
 
-      <!-- Embedded Live Dossier Preview -->
-      <div class="card dossier-preview-card">
+      <section class="card quality-block" aria-label="Prévia do relatório visual em 2 metros">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Prévia Integrada do Dossiê Visual 2m</h2>
-            <p class="card-sub mono" id="dossier-sha-label"></p>
+            <h2 class="card-title" id="dossier-heading">Prévia do Relatório 2 m</h2>
+            <p class="card-sub" id="dossier-subheading">Relatório autocontido com recortes de satélite reais pronto para impressão ou PDF.</p>
           </div>
-          <span class="chip chip-neutral mono" id="gpkg-meta-label"></span>
+          <div class="dossier-cta-group">
+            <a id="link-open-dossier" class="btn btn-primary" href="#" target="_blank" rel="noopener">
+              Abrir relatório em nova aba
+            </a>
+            <button type="button" id="btn-print-dossier" class="btn btn-secondary">
+              Imprimir / PDF
+            </button>
+            <a id="link-download-gpkg" class="btn btn-secondary" href="#" download>
+              Baixar mapa QGIS (.gpkg)
+            </a>
+          </div>
         </div>
         <div class="iframe-shell">
           <iframe
             id="dossier-iframe"
             class="dossier-iframe"
-            title="Prévia do Dossiê Visual 2m HTML"
+            title="Prévia do Relatório Visual 2 m"
             loading="lazy"
           ></iframe>
         </div>
-      </div>
-    </section>
+        <div class="dossier-meta-foot">
+          <span class="mono muted-sm" id="dossier-sha-label"></span>
+          <span class="mono muted-sm" id="gpkg-meta-label"></span>
+        </div>
+      </section>
 
-    <!-- ================================================================ -->
-    <!-- TAB 4: BYO-KEY & DPG GLOBAL                                      -->
-    <!-- ================================================================ -->
-    <section
-      id="panel-byo"
-      class="tab-panel"
-      role="tabpanel"
-      aria-labelledby="tab-btn-byo"
-      hidden
-    >
-      <div class="byo-top-grid">
-        <!-- Interactive Cutoff Date & Jurisdiction Configurator -->
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title">Data de Corte Regulatória &amp; Portabilidade UN DPGA</h2>
-              <p class="card-sub">
-                Parâmetro único para adaptar o motor OpenDelta-VHR a diferentes marcos florestais sem reescrever código.
-              </p>
+      <!-- Block C (Collapsed for IT / Auditors): Cutoff Date, BYO-Key & Open Data Policy -->
+      <details class="card quality-block tech-details" id="integration-details">
+        <summary class="details-summary">
+          <span>Integração técnica para TI e auditores (Data de corte, BYO-Key STAC/COG/TMS e política de dados abertos)</span>
+          <span class="details-hint">Configuração avançada</span>
+        </summary>
+
+        <div class="integration-body">
+          <div class="byo-top-grid">
+            <!-- Configurable Cutoff Date & Jurisdiction -->
+            <div class="subcard">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Data de corte configurável</h3>
+                  <p class="card-sub">Adapte a data de referência para Brasil (CMN 5.303), União Europeia (EUDR) ou outros países.</p>
+                </div>
+                <span class="chip chip-forest">Parametrizável</span>
+              </div>
+
+              <div class="cutoff-presets" id="cutoff-presets" role="group" aria-label="Predefinições de data de corte"></div>
+
+              <div class="form-row-2 byo-controls">
+                <label class="field">
+                  <span class="field-label">Data de corte (ISO)</span>
+                  <input type="date" id="input-cutoff-date" class="text-input mono" value="2019-07-31" />
+                </label>
+                <label class="field">
+                  <span class="field-label">Jurisdição</span>
+                  <select id="select-jurisdiction" class="select-input mono">
+                    <option value="BR-SICAR">BR-SICAR · Brasil (CMN 5.303)</option>
+                    <option value="EU-EUDR">EU-EUDR · União Europeia (EUDR)</option>
+                    <option value="CO-RURAL">CO-RURAL · Colômbia</option>
+                    <option value="ID-KPH">ID-KPH · Indonésia</option>
+                    <option value="CD-RDC">CD-RDC · República Democrática do Congo</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="code-panel">
+                <div class="code-panel-head">
+                  <span class="mono">GET /api/v1/config/byo-key</span>
+                  <span class="mono" id="byo-active-query">?cutoff_date=2019-07-31&amp;jurisdiction_code=BR-SICAR</span>
+                </div>
+                <pre class="code-block mono" id="runtime-config-json"></pre>
+              </div>
             </div>
-            <span class="chip chip-forest mono">Parametrizável</span>
+
+            <!-- Open Data Policy & Blocked Sources -->
+            <div class="subcard">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Política de dados abertos e fontes bloqueadas</h3>
+                  <p class="card-sub">Regras aplicadas em tempo de execução para evitar aprisionamento tecnológico e pixels sintéticos.</p>
+                </div>
+                <span class="chip chip-forest">GPL-3.0</span>
+              </div>
+
+              <div class="dpg-checklist" id="dpg-checklist"></div>
+
+              <h4 class="sub-heading">Fontes explicitamente bloqueadas (<code>FORBIDDEN_SOURCES</code>)</h4>
+              <div class="table-wrap">
+                <table class="data-table" aria-label="Fontes bloqueadas pela política de dados abertos">
+                  <thead>
+                    <tr>
+                      <th>Fonte</th>
+                      <th>Motivo técnico ou de licença</th>
+                    </tr>
+                  </thead>
+                  <tbody id="forbidden-sources-tbody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
-          <div class="cutoff-presets" id="cutoff-presets" role="group" aria-label="Predefinições de data de corte"></div>
-
-          <div class="form-row-2 byo-controls">
-            <label class="field">
-              <span class="field-label">Data de corte (<code>cutoff_date</code> ISO)</span>
-              <input type="date" id="input-cutoff-date" class="text-input mono" value="2019-07-31" />
-            </label>
-            <label class="field">
-              <span class="field-label">Jurisdição (<code>jurisdiction_code</code>)</span>
-              <select id="select-jurisdiction" class="select-input mono">
-                <option value="BR-SICAR">BR-SICAR · Brasil (CMN 5.303 / Código Florestal)</option>
-                <option value="EU-EUDR">EU-EUDR · União Europeia (Reg. 2025/2650)</option>
-                <option value="CO-RURAL">CO-RURAL · Colômbia</option>
-                <option value="ID-KPH">ID-KPH · Indonésia</option>
-                <option value="CD-RDC">CD-RDC · República Democrática do Congo</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="code-panel">
-            <div class="code-panel-head">
-              <span class="mono">GET /api/v1/config/byo-key</span>
-              <span class="mono" id="byo-active-query">?cutoff_date=2019-07-31&amp;jurisdiction_code=BR-SICAR</span>
+          <!-- Connect External Imagery Sources (BYO-Key) -->
+          <div class="subcard">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Conectar outras fontes de imagem (BYO-Key · STAC / COG / TMS)</h3>
+                <p class="card-sub">Plugue licenças institucionais (Planet, Brasil M.A.I.S./SCCON ou ortofotos estaduais) via variável de ambiente.</p>
+              </div>
+              <span class="chip chip-neutral">Sem aprisionamento</span>
             </div>
-            <pre class="code-block mono" id="runtime-config-json"></pre>
+
+            <div class="provider-tabs" id="provider-tabs" role="group" aria-label="Modelos de provedores externos"></div>
+
+            <div class="code-panel">
+              <div class="code-panel-head">
+                <span class="mono">Template do provedor selecionado</span>
+                <span class="mono" id="provider-protocol-badge">STAC</span>
+              </div>
+              <pre class="code-block mono" id="provider-template-json"></pre>
+            </div>
+
+            <details class="nested-details">
+              <summary class="details-summary">
+                <span>Ver JSON Schema completo (<code>BYOKeyProviderConfig</code>)</span>
+                <span class="details-hint">Pydantic v2</span>
+              </summary>
+              <div class="code-panel" style="margin-top: 10px;">
+                <div class="code-panel-head">
+                  <span class="mono">JSON Schema · BYOKeyProviderConfig</span>
+                  <span class="mono">Pydantic v2</span>
+                </div>
+                <pre class="code-block mono" id="provider-schema-json"></pre>
+              </div>
+            </details>
           </div>
         </div>
-
-        <!-- DPG Compliance Proof & Blocked Sources -->
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title">Prova de Conformidade GPL-3.0 &amp; UN DPGA</h2>
-              <p class="card-sub">Guardrails aplicados em tempo de execução por <code>OpenDeltaConfig.assert_source_allowed()</code>.</p>
-            </div>
-            <span class="chip chip-forest mono">Bem Público Digital</span>
-          </div>
-
-          <div class="dpg-checklist" id="dpg-checklist"></div>
-
-          <h3 class="sub-heading">Fontes Explicitamente Bloqueadas no Núcleo Aberto</h3>
-          <div class="table-wrap">
-            <table class="data-table" aria-label="Fontes proibidas pela política DPG">
-              <thead>
-                <tr>
-                  <th>Fonte Bloqueada</th>
-                  <th>Motivo Científico / Licenciamento</th>
-                </tr>
-              </thead>
-              <tbody id="forbidden-sources-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Open BYO-Key Provider Contract Viewer -->
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Contrato Aberto BYO-Key (STAC / COG / TMS)</h2>
-            <p class="card-sub">
-              Conectores plugáveis pós-NICFI para chaves institucionais — credenciais lidas exclusivamente de variáveis de ambiente.
-            </p>
-          </div>
-          <span class="chip chip-neutral mono">Zero Lock-in</span>
-        </div>
-
-        <div class="provider-tabs" id="provider-tabs" role="group" aria-label="Modelos de provedores BYO-Key"></div>
-
-        <div class="byo-contract-grid">
-          <div class="code-panel">
-            <div class="code-panel-head">
-              <span class="mono">Template do Provedor Selecionado</span>
-              <span class="mono" id="provider-protocol-badge">STAC</span>
-            </div>
-            <pre class="code-block mono" id="provider-template-json"></pre>
-          </div>
-
-          <div class="code-panel">
-            <div class="code-panel-head">
-              <span class="mono">JSON Schema · BYOKeyProviderConfig</span>
-              <span class="mono">Pydantic v2</span>
-            </div>
-            <pre class="code-block mono" id="provider-schema-json"></pre>
-          </div>
-        </div>
-      </div>
+      </details>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>OpenDelta-VHR</strong> · Licença <code>GPL-3.0-or-later</code> · InovaCAR Desafio 2</span>
-      <span>100% pixels reais de satélite (Sentinel-2 L2A · CBERS-4A WPM L4 2m · Sentinel-1 RTC SAR) · Zero OCR jurídico</span>
+      <span><strong>OpenDelta-VHR</strong> · <code>GPL-3.0-or-later</code> · InovaCAR · Desafio 2</span>
+      <span>Imagens reais de satélite (Sentinel-2, CBERS-4A 2 m e Sentinel-1 Radar) · Base 2008 preservada</span>
     </div>
   </footer>
 
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=od2" defer></script>
 </body>
 </html>
